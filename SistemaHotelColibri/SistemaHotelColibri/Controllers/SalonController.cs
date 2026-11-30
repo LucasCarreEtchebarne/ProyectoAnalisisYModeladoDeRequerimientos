@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Clientes;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Facturas;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Habitaciones;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Menus;
@@ -38,6 +39,7 @@ public class SalonController : ControladorBase
     private readonly IRegistrarPagoBL _registrarPagoBL;
     private readonly IObtenerFacturaPorIdBL _obtenerFacturaBL;
     private readonly IObtenerClienteBL _obtenerClienteBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public SalonController(
         IObtenerMesaBL obtenerMesaBL,
@@ -51,8 +53,10 @@ public class SalonController : ControladorBase
         IRegistrarFacturaRestauranteBL facturarBL,
         IRegistrarPagoBL registrarPagoBL,
         IObtenerFacturaPorIdBL obtenerFacturaBL,
-        IObtenerClienteBL obtenerClienteBL)
+        IObtenerClienteBL obtenerClienteBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _obtenerMesaBL = obtenerMesaBL;
         _obtenerMesaPorIdBL = obtenerMesaPorIdBL;
         _obtenerHabitacionBL = obtenerHabitacionBL;
@@ -188,6 +192,8 @@ public class SalonController : ControladorBase
         }
 
         ResultadoOperacion resultado;
+        var cuentaNueva = destino.Cuenta == null;
+        var idPedido = destino.Cuenta?.IdPedido;
         if (destino.Cuenta != null)
         {
             resultado = await _cuentaBL.AgregarProductoAsync(destino.Cuenta.IdPedido, idProducto);
@@ -213,6 +219,12 @@ public class SalonController : ControladorBase
         {
             MensajeError(resultado.Mensaje);
         }
+        else
+        {
+            await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Pedidos,
+                cuentaNueva ? AccionesBitacora.Crear : AccionesBitacora.Editar,
+                cuentaNueva ? resultado.IdGenerado : idPedido, resultado.Mensaje);
+        }
 
         return RedirectToAction(nameof(Cuenta), new { tipo = destino.Tipo, id, categoria });
     }
@@ -231,6 +243,11 @@ public class SalonController : ControladorBase
         if (!resultado.Exito)
         {
             MensajeError(resultado.Mensaje);
+        }
+        else
+        {
+            await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Pedidos, AccionesBitacora.Editar,
+                destino.Cuenta.IdPedido, resultado.Mensaje);
         }
 
         // Un pedido para llevar al que se le quitó todo ya no existe: se vuelve a la lista.
@@ -253,7 +270,8 @@ public class SalonController : ControladorBase
         }
         else
         {
-            MostrarResultado(await _cuentaBL.GuardarNotaAsync(destino.Cuenta.IdPedido, observaciones));
+            await MostrarResultadoAsync(await _cuentaBL.GuardarNotaAsync(destino.Cuenta.IdPedido, observaciones),
+                _bitacoraBL, ModulosBitacora.Pedidos, AccionesBitacora.Editar, destino.Cuenta.IdPedido);
         }
 
         return RedirectToAction(nameof(Cuenta), new { tipo, id, categoria });
@@ -300,6 +318,8 @@ public class SalonController : ControladorBase
             }
 
             // 2) Se paga completa en el mismo momento.
+            await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Facturacion, AccionesBitacora.Crear,
+                factura.IdGenerado, factura.Mensaje);
             var emitida = await _obtenerFacturaBL.ObtenerPorIdAsync(factura.IdGenerado);
             var pago = await _registrarPagoBL.RegistrarAsync(new PagoDto
             {
@@ -314,6 +334,8 @@ public class SalonController : ControladorBase
 
             if (pago.Exito)
             {
+                await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Facturacion, AccionesBitacora.Pagar,
+                    factura.IdGenerado, pago.Mensaje);
                 MensajeExito($"{factura.Mensaje} {pago.Mensaje}");
             }
             else

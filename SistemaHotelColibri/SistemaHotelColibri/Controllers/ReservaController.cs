@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Reservas;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.ViewModels.Comun;
 using SistemaHotelColibri.ViewModels.Reservas;
 
@@ -19,6 +20,7 @@ public class ReservaController : ControladorBase
     private readonly ICheckOutReservaBL _checkOutBL;
     private readonly IObtenerOpcionesReservaBL _opcionesBL;
     private readonly IClienteReservaBL _clienteReservaBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public ReservaController(
         IAgregarReservaBL agregarBL,
@@ -29,8 +31,10 @@ public class ReservaController : ControladorBase
         ICheckInReservaBL checkInBL,
         ICheckOutReservaBL checkOutBL,
         IObtenerOpcionesReservaBL opcionesBL,
-        IClienteReservaBL clienteReservaBL)
+        IClienteReservaBL clienteReservaBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _clienteReservaBL = clienteReservaBL;
         _agregarBL = agregarBL;
         _obtenerBL = obtenerBL;
@@ -147,6 +151,8 @@ public class ReservaController : ControladorBase
                     var mensajeCliente = !modelo.ClienteNuevo ? string.Empty
                         : modelo.GuardarCliente ? " El cliente quedó guardado en Clientes."
                         : " El cliente no se guardó en Clientes.";
+                    await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Reservas, AccionesBitacora.Crear,
+                        resultado.IdGenerado, resultado.Mensaje);
                     MensajeExito(resultado.Mensaje + mensajeCliente);
                     return RedirectToAction(nameof(Index));
                 }
@@ -182,6 +188,8 @@ public class ReservaController : ControladorBase
             var resultado = await _editarBL.EditarAsync(modelo.ADto());
             if (resultado.Exito)
             {
+                await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Reservas, AccionesBitacora.Editar,
+                    id, resultado.Mensaje);
                 MensajeExito(resultado.Mensaje);
                 return RedirectToAction(nameof(Detalle), new { id });
             }
@@ -196,21 +204,24 @@ public class ReservaController : ControladorBase
     [HttpPost]
     public async Task<IActionResult> CheckIn(int id)
     {
-        MostrarResultado(await _checkInBL.CheckInAsync(id));
+        await MostrarResultadoAsync(await _checkInBL.CheckInAsync(id), _bitacoraBL,
+            ModulosBitacora.Reservas, AccionesBitacora.CheckIn, id);
         return RedirectToAction(nameof(Detalle), new { id });
     }
 
     [HttpPost]
     public async Task<IActionResult> CheckOut(int id)
     {
-        MostrarResultado(await _checkOutBL.CheckOutAsync(id));
+        await MostrarResultadoAsync(await _checkOutBL.CheckOutAsync(id), _bitacoraBL,
+            ModulosBitacora.Reservas, AccionesBitacora.CheckOut, id);
         return RedirectToAction(nameof(Detalle), new { id });
     }
 
     [HttpPost]
     public async Task<IActionResult> Eliminar(int id)
     {
-        MostrarResultado(await _eliminarBL.EliminarAsync(id));
+        await MostrarResultadoAsync(await _eliminarBL.EliminarAsync(id), _bitacoraBL,
+            ModulosBitacora.Reservas, AccionesBitacora.Cancelar, id);
         return RedirectToAction(nameof(Index));
     }
 

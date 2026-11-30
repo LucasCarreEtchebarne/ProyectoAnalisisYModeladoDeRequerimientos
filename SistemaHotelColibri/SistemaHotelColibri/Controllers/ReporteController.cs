@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Reportes;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.Abstract.Modelos.Reportes;
 using SistemaHotelColibri.Reportes;
 
@@ -22,6 +23,7 @@ public class ReporteController : ControladorBase
     private readonly IObtenerReporteReservasBL _reservasBL;
     private readonly ExportadorExcel _excel;
     private readonly ExportadorPdf _pdf;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public ReporteController(
         IObtenerReporteOcupacionBL ocupacionBL,
@@ -30,8 +32,10 @@ public class ReporteController : ControladorBase
         IObtenerReporteInventarioBL inventarioBL,
         IObtenerReporteReservasBL reservasBL,
         ExportadorExcel excel,
-        ExportadorPdf pdf)
+        ExportadorPdf pdf,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _ocupacionBL = ocupacionBL;
         _ventasBL = ventasBL;
         _ingresosBL = ingresosBL;
@@ -54,7 +58,7 @@ public class ReporteController : ControladorBase
 
         var reporte = await _ocupacionBL.ObtenerAsync(filtro);
         ViewBag.Filtro = filtro;
-        return Responder(reporte, formato, r => ReportesExportables.Ocupacion(r, TextoFiltros(("Tipo", tipoHabitacion))));
+        return await ResponderAsync("Ocupacion", reporte, formato, r => ReportesExportables.Ocupacion(r, TextoFiltros(("Tipo", tipoHabitacion))));
     }
 
     // REP-002
@@ -64,7 +68,7 @@ public class ReporteController : ControladorBase
         var filtro = Filtro(desde, hasta);
         var reporte = await _ventasBL.ObtenerAsync(filtro);
         ViewBag.Filtro = filtro;
-        return Responder(reporte, formato, ReportesExportables.Ventas);
+        return await ResponderAsync("Ventas", reporte, formato, ReportesExportables.Ventas);
     }
 
     // REP-003
@@ -74,7 +78,7 @@ public class ReporteController : ControladorBase
         var filtro = Filtro(desde, hasta);
         var reporte = await _ingresosBL.ObtenerAsync(filtro);
         ViewBag.Filtro = filtro;
-        return Responder(reporte, formato, ReportesExportables.Ingresos);
+        return await ResponderAsync("Ingresos", reporte, formato, ReportesExportables.Ingresos);
     }
 
     // REP-004
@@ -88,7 +92,7 @@ public class ReporteController : ControladorBase
 
         var reporte = await _inventarioBL.ObtenerAsync(filtro);
         ViewBag.Filtro = filtro;
-        return Responder(reporte, formato, r => ReportesExportables.Inventario(r, TextoFiltros(
+        return await ResponderAsync("Inventario", reporte, formato, r => ReportesExportables.Inventario(r, TextoFiltros(
             ("Área", area), ("Búsqueda", busqueda), ("Solo stock bajo", soloStockBajo ? "Sí" : null))));
     }
 
@@ -102,23 +106,25 @@ public class ReporteController : ControladorBase
 
         var reporte = await _reservasBL.ObtenerAsync(filtro);
         ViewBag.Filtro = filtro;
-        return Responder(reporte, formato, r => ReportesExportables.Reservas(r, TextoFiltros(
+        return await ResponderAsync("Reservas", reporte, formato, r => ReportesExportables.Reservas(r, TextoFiltros(
             ("Estado", estado), ("Tipo", tipoHabitacion), ("Cliente o habitación", busqueda))));
     }
 
     // REP-006: si se pidió un formato, se descarga el archivo; si no, se muestra la vista del reporte.
-    private IActionResult Responder<T>(T reporte, string? formato, Func<T, ReporteExportable> aExportable)
+    private async Task<IActionResult> ResponderAsync<T>(string nombreReporte, T reporte, string? formato, Func<T, ReporteExportable> aExportable)
     {
         if (formato != FormatoExcel && formato != FormatoPdf)
         {
+            await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Reportes, AccionesBitacora.Generar,
+                null, $"Reporte de {nombreReporte}");
             return View(reporte);
         }
 
         var exportable = aExportable(reporte);
         var usuario = User.FindFirst(Reclamos.NombreCompleto)?.Value ?? User.Identity?.Name ?? "Usuario";
 
-        // REP-007 (bitácora de reportes): aquí es donde se debe registrar la exportación
-        // (usuario, reporte = exportable.Codigo, formato y filtros = exportable.Periodo / exportable.Filtros).
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Reportes, AccionesBitacora.Exportar,
+            null, $"Reporte de {nombreReporte} ({formato}) · {exportable.Periodo} {exportable.Filtros}".Trim());
 
         return formato == FormatoExcel
             ? File(_excel.Generar(exportable, usuario),

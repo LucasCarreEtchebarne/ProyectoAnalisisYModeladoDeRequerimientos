@@ -59,6 +59,72 @@ public static class ConsumoInventario
         await MarcarAgotadosAsync(contexto, idsProductos);
     }
 
+    public static async Task AjustarAsync(
+        HotelColibriContext contexto, int idPedido, int idUsuario,
+        IEnumerable<(int IdProductoMenu, decimal Cantidad)> lineas)
+    {
+        var porPlato = lineas
+            .GroupBy(l => l.IdProductoMenu)
+            .ToDictionary(g => g.Key, g => g.Sum(l => l.Cantidad));
+        var idsPlatos = porPlato.Keys.ToList();
+
+        var recetas = await contexto.RecetaProducto
+            .Where(r => idsPlatos.Contains(r.IdProductoMenu))
+            .ToListAsync();
+        var necesario = recetas
+            .GroupBy(r => r.IdProducto)
+            .ToDictionary(g => g.Key, g => g.Sum(r => r.CantidadUtilizada * porPlato[r.IdProductoMenu]));
+
+        var movimientos = await contexto.MovimientoInventario
+            .Where(m => m.IdPedido == idPedido)
+            .ToListAsync();
+        var consumido = movimientos
+            .GroupBy(m => m.IdProducto)
+            .ToDictionary(g => g.Key, g => g.Sum(m => m.TipoMovimiento == Salida ? m.Cantidad
+                : m.TipoMovimiento == Entrada ? -m.Cantidad : 0));
+
+        var diferencias = necesario.Keys.Union(consumido.Keys)
+            .ToDictionary(
+                id => id,
+                id => necesario.GetValueOrDefault(id) - consumido.GetValueOrDefault(id))
+            .Where(d => d.Value != 0)
+            .ToDictionary(d => d.Key, d => d.Value);
+        if (diferencias.Count == 0)
+        {
+            return;
+        }
+
+        var idsProductos = diferencias.Keys.ToList();
+        var productos = await contexto.Inventario
+            .Where(i => idsProductos.Contains(i.IdProducto))
+            .ToListAsync();
+
+        foreach (var producto in productos)
+        {
+            var diferencia = diferencias[producto.IdProducto];
+            if (diferencia > 0 && producto.Stock < diferencia)
+            {
+                throw new StockInsuficienteException(string.Format(Mensajes.StockInsuficienteIngrediente,
+                    producto.NombreProducto, Formato.Cantidad(diferencia), producto.UnidadMedida,
+                    Formato.Cantidad(producto.Stock)));
+            }
+        }
+
+        foreach (var producto in productos)
+        {
+            var diferencia = diferencias[producto.IdProducto];
+            producto.Stock -= diferencia;
+            contexto.MovimientoInventario.Add(diferencia > 0
+                ? Movimiento(producto, idUsuario, idPedido, Salida, diferencia,
+                    string.Format(Mensajes.MotivoConsumoPedido, idPedido))
+                : Movimiento(producto, idUsuario, idPedido, Entrada, -diferencia,
+                    string.Format(Mensajes.MotivoDevolucionPedido, idPedido)));
+        }
+
+        await contexto.SaveChangesAsync();
+        await MarcarAgotadosAsync(contexto, idsProductos);
+    }
+
     public static async Task DevolverAsync(HotelColibriContext contexto, int idPedido, int idUsuario)
     {
         var movimientos = await contexto.MovimientoInventario

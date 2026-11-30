@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Menus;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.ViewModels.Comun;
 using SistemaHotelColibri.ViewModels.Menus;
 
@@ -18,6 +19,7 @@ public class MenuController : ControladorBase
     private readonly IObtenerRecetaBL _obtenerRecetaBL;
     private readonly IObtenerOpcionesRecetaBL _opcionesRecetaBL;
     private readonly IGuardarRecetaBL _guardarRecetaBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public MenuController(
         IAgregarMenuBL agregarBL,
@@ -27,8 +29,10 @@ public class MenuController : ControladorBase
         IEliminarMenuBL eliminarBL,
         IObtenerRecetaBL obtenerRecetaBL,
         IObtenerOpcionesRecetaBL opcionesRecetaBL,
-        IGuardarRecetaBL guardarRecetaBL)
+        IGuardarRecetaBL guardarRecetaBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _obtenerRecetaBL = obtenerRecetaBL;
         _opcionesRecetaBL = opcionesRecetaBL;
         _guardarRecetaBL = guardarRecetaBL;
@@ -70,6 +74,8 @@ public class MenuController : ControladorBase
         var resultado = await _guardarRecetaBL.GuardarAsync(modelo.ADto());
         if (resultado.Exito)
         {
+            await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Menu, AccionesBitacora.Editar,
+                modelo.IdProductoMenu, resultado.Mensaje);
             MensajeExito(resultado.Mensaje);
             return RedirectToAction(nameof(Detalle), new { id = modelo.IdProductoMenu });
         }
@@ -162,6 +168,8 @@ public class MenuController : ControladorBase
             return View(modelo);
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Menu, AccionesBitacora.Crear,
+            resultado.IdGenerado, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
@@ -200,6 +208,8 @@ public class MenuController : ControladorBase
             return View(modelo);
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Menu, AccionesBitacora.Editar,
+            id, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }
@@ -208,7 +218,8 @@ public class MenuController : ControladorBase
     [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Eliminar(int id)
     {
-        MostrarResultado(await _eliminarBL.EliminarAsync(id));
+        await MostrarResultadoAsync(await _eliminarBL.EliminarAsync(id), _bitacoraBL,
+            ModulosBitacora.Menu, AccionesBitacora.Inactivar, id);
         return RedirectToAction(nameof(Index));
     }
 }

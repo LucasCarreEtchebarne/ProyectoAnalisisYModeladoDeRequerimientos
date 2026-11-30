@@ -1,4 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
+using SistemaHotelColibri.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Clientes;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Eventos;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Habitaciones;
@@ -132,6 +134,9 @@ public static class DependencyInjection
         services.AddScoped<IRegistrarFacturaConsolidadaBL, RegistrarFacturaConsolidadaBL>();
         services.AddScoped<IAnularFacturaBL, AnularFacturaBL>();
         services.AddScoped<IRegistrarPagoBL, RegistrarPagoBL>();
+
+        services.AddScoped<IRegistrarBitacoraBL, RegistrarBitacoraBL>();
+        services.AddScoped<IObtenerBitacoraBL, ObtenerBitacoraBL>();
 
         return services;
     }

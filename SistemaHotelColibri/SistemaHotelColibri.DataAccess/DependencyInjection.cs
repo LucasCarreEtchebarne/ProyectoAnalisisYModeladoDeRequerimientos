@@ -9,6 +9,8 @@ using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Correo;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Eventos;
 using SistemaHotelColibri.DataAccess.Eventos;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Habitaciones;
+using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Bitacoras;
+using SistemaHotelColibri.DataAccess.Bitacoras;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Inventarios;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Menus;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Mesas;
@@ -92,6 +94,8 @@ public static class DependencyInjection
         services.AddScoped<IEliminarInventarioDA, EliminarInventarioDA>();
         services.AddScoped<IObtenerAlertasInventarioDA, ObtenerAlertasInventarioDA>();
         services.AddScoped<IObtenerMovimientosInventarioDA, ObtenerMovimientosInventarioDA>();
+        services.AddScoped<IRegistrarBitacoraDA, RegistrarBitacoraDA>();
+        services.AddScoped<IObtenerBitacoraDA, ObtenerBitacoraDA>();
         services.AddScoped<IObtenerCategoriaInventarioDA, ObtenerCategoriaInventarioDA>();
 
         services.AddScoped<IAgregarMesaDA, AgregarMesaDA>();

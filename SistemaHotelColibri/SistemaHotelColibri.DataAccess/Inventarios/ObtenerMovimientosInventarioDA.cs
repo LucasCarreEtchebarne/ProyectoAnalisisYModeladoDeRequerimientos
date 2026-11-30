@@ -39,18 +39,6 @@ public class ObtenerMovimientosInventarioDA : IObtenerMovimientosInventarioDA
             .ThenByDescending(m => m.IdMovimiento)
             .PaginarAsync(filtro.Pagina, filtro.TamanoPagina);
 
-        return pagina.Mapear(m => new MovimientoInventarioDto
-        {
-            IdMovimiento = m.IdMovimiento,
-            IdProducto = m.IdProducto,
-            NombreProducto = m.IdProductoNavigation.NombreProducto,
-            UnidadMedida = m.IdProductoNavigation.UnidadMedida,
-            IdPedido = m.IdPedido,
-            TipoMovimiento = m.TipoMovimiento,
-            Cantidad = m.Cantidad,
-            StockResultante = m.StockResultante,
-            FechaHora = m.FechaHora,
-            Motivo = m.Motivo
-        });
+        return pagina.Mapear(m => m.ADto());
     }
 }

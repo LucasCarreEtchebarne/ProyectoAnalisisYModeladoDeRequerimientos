@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Usuarios;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.Abstract.Modelos.Usuarios;
 using SistemaHotelColibri.ViewModels.Comun;
 using SistemaHotelColibri.ViewModels.Usuarios;
@@ -22,6 +23,7 @@ public class UsuarioController : ControladorBase
     private readonly IBloquearUsuarioBL _bloquearBL;
     private readonly IRestablecerContrasenaUsuarioBL _restablecerBL;
     private readonly IObtenerRolBL _obtenerRolBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public UsuarioController(
         IAgregarUsuarioBL agregarBL,
@@ -32,8 +34,10 @@ public class UsuarioController : ControladorBase
         IActivarUsuarioBL activarBL,
         IBloquearUsuarioBL bloquearBL,
         IRestablecerContrasenaUsuarioBL restablecerBL,
-        IObtenerRolBL obtenerRolBL)
+        IObtenerRolBL obtenerRolBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _agregarBL = agregarBL;
         _obtenerBL = obtenerBL;
         _obtenerPorIdBL = obtenerPorIdBL;
@@ -127,6 +131,8 @@ public class UsuarioController : ControladorBase
             return View(modelo);
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Usuarios, AccionesBitacora.Crear,
+            resultado.IdGenerado, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
@@ -174,6 +180,8 @@ public class UsuarioController : ControladorBase
             return View(modelo);
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Usuarios, AccionesBitacora.Editar,
+            id, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }
@@ -181,35 +189,40 @@ public class UsuarioController : ControladorBase
     [HttpPost]
     public async Task<IActionResult> Eliminar(int id)
     {
-        MostrarResultado(await _eliminarBL.EliminarAsync(id, IdUsuarioActual));
+        await MostrarResultadoAsync(await _eliminarBL.EliminarAsync(id, IdUsuarioActual), _bitacoraBL,
+            ModulosBitacora.Usuarios, AccionesBitacora.Inactivar, id);
         return RedirectToAction(nameof(Detalle), new { id });
     }
 
     [HttpPost]
     public async Task<IActionResult> Activar(int id)
     {
-        MostrarResultado(await _activarBL.ActivarAsync(id));
+        await MostrarResultadoAsync(await _activarBL.ActivarAsync(id), _bitacoraBL,
+            ModulosBitacora.Usuarios, AccionesBitacora.Activar, id);
         return RedirectToAction(nameof(Detalle), new { id });
     }
 
     [HttpPost]
     public async Task<IActionResult> Bloquear(int id)
     {
-        MostrarResultado(await _bloquearBL.BloquearAsync(id, IdUsuarioActual));
+        await MostrarResultadoAsync(await _bloquearBL.BloquearAsync(id, IdUsuarioActual), _bitacoraBL,
+            ModulosBitacora.Usuarios, AccionesBitacora.Bloquear, id);
         return RedirectToAction(nameof(Detalle), new { id });
     }
 
     [HttpPost]
     public async Task<IActionResult> Desbloquear(int id)
     {
-        MostrarResultado(await _bloquearBL.DesbloquearAsync(id));
+        await MostrarResultadoAsync(await _bloquearBL.DesbloquearAsync(id), _bitacoraBL,
+            ModulosBitacora.Usuarios, AccionesBitacora.Desbloquear, id);
         return RedirectToAction(nameof(Detalle), new { id });
     }
 
     [HttpPost]
     public async Task<IActionResult> RestablecerContrasena(int id)
     {
-        MostrarResultado(await _restablecerBL.RestablecerAsync(id));
+        await MostrarResultadoAsync(await _restablecerBL.RestablecerAsync(id), _bitacoraBL,
+            ModulosBitacora.Usuarios, AccionesBitacora.Restablecer, id);
         return RedirectToAction(nameof(Detalle), new { id });
     }
 }

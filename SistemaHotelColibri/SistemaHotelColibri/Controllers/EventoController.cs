@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Clientes;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Eventos;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.ViewModels.Comun;
 using SistemaHotelColibri.ViewModels.Eventos;
 
@@ -18,6 +19,7 @@ public class EventoController : ControladorBase
     private readonly IEliminarEventoBL _eliminarBL;
     private readonly IObtenerClienteBL _obtenerClientesBL;
     private readonly IObtenerEspacioEventoBL _obtenerEspaciosBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public EventoController(
         IAgregarEventoBL agregarBL,
@@ -26,8 +28,10 @@ public class EventoController : ControladorBase
         IEditarEventoBL editarBL,
         IEliminarEventoBL eliminarBL,
         IObtenerClienteBL obtenerClientesBL,
-        IObtenerEspacioEventoBL obtenerEspaciosBL)
+        IObtenerEspacioEventoBL obtenerEspaciosBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _agregarBL = agregarBL;
         _obtenerBL = obtenerBL;
         _obtenerPorIdBL = obtenerPorIdBL;
@@ -98,6 +102,8 @@ public class EventoController : ControladorBase
             var resultado = await _agregarBL.AgregarAsync(modelo.ADto());
             if (resultado.Exito)
             {
+                await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Eventos, AccionesBitacora.Crear,
+                    resultado.IdGenerado, resultado.Mensaje);
                 MensajeExito(resultado.Mensaje);
                 return RedirectToAction(nameof(Index));
             }
@@ -132,6 +138,8 @@ public class EventoController : ControladorBase
             var resultado = await _editarBL.EditarAsync(modelo.ADto());
             if (resultado.Exito)
             {
+                await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Eventos, AccionesBitacora.Editar,
+                    id, resultado.Mensaje);
                 MensajeExito(resultado.Mensaje);
                 return RedirectToAction(nameof(Detalle), new { id });
             }
@@ -146,7 +154,8 @@ public class EventoController : ControladorBase
     [HttpPost]
     public async Task<IActionResult> Eliminar(int id)
     {
-        MostrarResultado(await _eliminarBL.EliminarAsync(id));
+        await MostrarResultadoAsync(await _eliminarBL.EliminarAsync(id), _bitacoraBL,
+            ModulosBitacora.Eventos, AccionesBitacora.Cancelar, id);
         return RedirectToAction(nameof(Index));
     }
 

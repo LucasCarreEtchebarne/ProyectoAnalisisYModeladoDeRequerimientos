@@ -54,8 +54,7 @@ public class EditarPedidoDA : IEditarPedidoDA
 
         await _contexto.SaveChangesAsync();
 
-        await ConsumoInventario.DevolverAsync(_contexto, pedido.IdPedido, pedido.IdUsuario);
-        await ConsumoInventario.DescontarAsync(_contexto, pedido.IdPedido, pedido.IdUsuario,
+        await ConsumoInventario.AjustarAsync(_contexto, pedido.IdPedido, pedido.IdUsuario,
             pedido.Detalles.Select(d => (d.IdProductoMenu, (decimal)d.Cantidad)));
         await ConsumoInventario.RehabilitarPlatosAsync(_contexto);
 
