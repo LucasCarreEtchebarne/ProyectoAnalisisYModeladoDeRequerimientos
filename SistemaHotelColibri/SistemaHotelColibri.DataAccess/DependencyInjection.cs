@@ -134,6 +134,8 @@ public static class DependencyInjection
         services.AddScoped<IObtenerReservaPorIdDA, ObtenerReservaPorIdDA>();
         services.AddScoped<IEditarReservaDA, EditarReservaDA>();
         services.AddScoped<IEliminarReservaDA, EliminarReservaDA>();
+        services.AddScoped<ICheckInReservaDA, CheckInReservaDA>();
+        services.AddScoped<ICheckOutReservaDA, CheckOutReservaDA>();
         services.AddScoped<IHabitacionDisponibleReservaDA, HabitacionDisponibleReservaDA>();
         services.AddScoped<IObtenerOpcionesReservaDA, ObtenerOpcionesReservaDA>();
 

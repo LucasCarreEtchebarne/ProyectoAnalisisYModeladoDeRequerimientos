@@ -84,6 +84,15 @@ public static class Mensajes
     public const string ErrorCancelarReserva = "No se pudo cancelar la reserva, intente nuevamente.";
     public const string ReservaYaCancelada = "La reserva ya se encuentra cancelada.";
     public const string ReservaYaEmpezo = "No se puede cancelar una reserva que ya empezó.";
+    public const string ReservaEstadoInicialInvalido = "Una reserva nueva solo puede crearse como Pendiente o Confirmada.";
+    public const string ReservaEstadoPorBoton = "El check-in y el check-out se registran con los botones de la reserva.";
+    public const string ReservaPrecioInvalido = "La habitación no tiene un precio válido. El precio por noche debe ser mayor a cero.";
+    public const string CheckInNoPermitido = "Solo se puede hacer check-in a reservas Pendientes o Confirmadas.";
+    public const string CheckInFueraDeFecha = "El check-in solo se puede registrar desde la fecha de entrada y antes de la fecha de salida.";
+    public const string CheckOutNoPermitido = "Solo se puede hacer check-out a reservas en check-in.";
+    public const string CheckInRegistrado = "Check-in registrado correctamente.";
+    public const string CheckOutRegistrado = "Check-out registrado correctamente.";
+    public const string ReservaMontoCero = "No se puede facturar una reserva con monto en cero.";
     public const string ReservaHabitacionNoDisponible = "La habitación no se encuentra disponible para las fechas seleccionadas.";
     public const string ReservaCamposIncompletos = "Se debe completar la información faltante.";
     public const string ClienteNoRegistrado = "El cliente no se encuentra registrado.";

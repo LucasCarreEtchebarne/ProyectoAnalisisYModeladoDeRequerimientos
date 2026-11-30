@@ -16,7 +16,6 @@ public class ValidadorPedidoBL : IValidadorPedidoBL
     private readonly IObtenerReservaPorIdDA _obtenerReservaDA;
     private readonly IObtenerClientePorIdDA _obtenerClienteDA;
     private readonly IObtenerMenuPorIdDA _obtenerMenuDA;
-    private readonly IObtenerHabitacionPorIdDA _obtenerHabitacionDA;
     private readonly IObtenerPedidoPorIdDA _obtenerPedidoDA;
 
     public ValidadorPedidoBL(
@@ -24,7 +23,6 @@ public class ValidadorPedidoBL : IValidadorPedidoBL
         IObtenerReservaPorIdDA obtenerReservaDA,
         IObtenerClientePorIdDA obtenerClienteDA,
         IObtenerMenuPorIdDA obtenerMenuDA,
-        IObtenerHabitacionPorIdDA obtenerHabitacionDA,
         IObtenerPedidoPorIdDA obtenerPedidoDA)
     {
         _obtenerPedidoDA = obtenerPedidoDA;
@@ -32,7 +30,6 @@ public class ValidadorPedidoBL : IValidadorPedidoBL
         _obtenerReservaDA = obtenerReservaDA;
         _obtenerClienteDA = obtenerClienteDA;
         _obtenerMenuDA = obtenerMenuDA;
-        _obtenerHabitacionDA = obtenerHabitacionDA;
     }
 
     public async Task<string?> ValidarAsync(PedidoDto pedido)
@@ -126,23 +123,9 @@ public class ValidadorPedidoBL : IValidadorPedidoBL
 
             case Catalogos.TipoPedido.Habitacion:
                 {
-                    // Desde el salón se puede pedir a una habitación aunque no tenga una reserva en check-in.
-                    if (pedido.IdReserva is not > 0 && pedido.IdHabitacion is > 0)
-                    {
-                        var habitacion = await _obtenerHabitacionDA.ObtenerPorIdAsync(pedido.IdHabitacion.Value);
-                        if (habitacion == null || habitacion.EstadoHabitacion == Estados.Habitacion.Inactiva)
-                        {
-                            return "La habitación seleccionada no existe o está inactiva.";
-                        }
-
-                        pedido.IdMesa = null;
-                        pedido.IdReserva = null;
-                        return null;
-                    }
-
                     if (pedido.IdReserva is not > 0)
                     {
-                        return "Seleccioná una reserva con check-in para el pedido.";
+                        return "Solo se pueden hacer pedidos a una habitación con una reserva en check-in.";
                     }
 
                     var reserva = await _obtenerReservaDA.ObtenerPorIdAsync(pedido.IdReserva.Value);

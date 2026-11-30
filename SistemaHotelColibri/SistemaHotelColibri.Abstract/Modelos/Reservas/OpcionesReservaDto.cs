@@ -16,6 +16,8 @@ public class HabitacionOpcionDto
 {
     public int IdHabitacion { get; set; }
     public string Texto { get; set; } = string.Empty;
+    public string Numero { get; set; } = string.Empty;
+    public string Tipo { get; set; } = string.Empty;
     public decimal Precio { get; set; }
     public int Capacidad { get; set; }
     public List<RangoOcupadoDto> Ocupado { get; set; } = [];

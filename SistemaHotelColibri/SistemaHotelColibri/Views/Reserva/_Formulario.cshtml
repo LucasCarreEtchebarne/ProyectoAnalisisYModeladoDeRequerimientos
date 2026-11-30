@@ -4,7 +4,7 @@
 @{
     var opciones = (OpcionesReservaDto)ViewBag.Opciones;
     var estados = (string[])ViewBag.EstadosReserva;
-    var hoy = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+    var hoy = HoraCostaRica.Hoy.ToString("yyyy-MM-dd");
 }
 
 <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
@@ -103,12 +103,21 @@
     </div>
     <div class="col-6 col-md-3">
         <label asp-for="PrecioNoche" class="form-label">Precio por noche *</label>
-        <input asp-for="PrecioNoche" class="form-control" type="number" min="0" step="0.01" id="PrecioNoche" />
+        <input asp-for="PrecioNoche" type="hidden" id="PrecioNoche" value="@Model.PrecioNoche?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+        <div class="dato-valor" id="PrecioNocheTexto">—</div>
         <span asp-validation-for="PrecioNoche" class="text-danger"></span>
     </div>
     <div class="col-12 col-md-4">
         <label asp-for="EstadoReserva" class="form-label">Estado de reserva *</label>
-        <select asp-for="EstadoReserva" class="form-select" asp-items="@(new SelectList(estados))"></select>
+        @if (estados.Length == 1)
+        {
+            <input asp-for="EstadoReserva" type="hidden" />
+            <div class="dato-valor">@estados[0]</div>
+        }
+        else
+        {
+            <select asp-for="EstadoReserva" class="form-select" asp-items="@(new SelectList(estados))"></select>
+        }
         <span asp-validation-for="EstadoReserva" class="text-danger"></span>
     </div>
     <div class="col-12 col-md-4">
@@ -153,11 +162,15 @@
                 if (salida.value && salida.value < minSalida) { salida.value = minSalida; }
             }
             var opcion = hab.options[hab.selectedIndex];
+            if (esNueva && opcion && opcion.dataset.precio) { precio.value = opcion.dataset.precio; }
             if (opcion && opcion.dataset.capacidad) { huespedes.max = opcion.dataset.capacidad; }
+            var precioNum = parseFloat(precio.value);
+            document.getElementById('PrecioNocheTexto').textContent = isNaN(precioNum) ? '—' :
+                '₡' + precioNum.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             if (entrada.value && salida.value) {
                 var noches = Math.round((new Date(salida.value) - new Date(entrada.value)) / 86400000);
-                var total = noches * (parseFloat(precio.value) || 0);
-                resumen.textContent = noches + ' noche(s) · ₡ ' + total.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                var total = noches * (precioNum || 0);
+                resumen.textContent = noches + ' noche(s) \u00B7 ₡' + total.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             }
             mostrarOcupadas(opcion);
         }

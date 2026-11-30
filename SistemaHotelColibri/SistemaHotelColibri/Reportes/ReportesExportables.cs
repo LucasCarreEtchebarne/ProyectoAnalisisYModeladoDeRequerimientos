@@ -1,4 +1,4 @@
-using SistemaHotelColibri.Abstract.Comun;
+﻿using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Modelos.Reportes;
 
 namespace SistemaHotelColibri.Reportes;
@@ -197,9 +197,9 @@ public static class ReportesExportables
         {
             Codigo = "REP-004",
             Titulo = "Reporte de inventario",
-            Periodo = $"Existencias al {Formato.Fecha(DateOnly.FromDateTime(DateTime.Today))} · Movimientos {Periodo(r.Desde, r.Hasta).ToLowerInvariant()}",
+            Periodo = $"Existencias al {Formato.Fecha(HoraCostaRica.Hoy)} · Movimientos {Periodo(r.Desde, r.Hasta).ToLowerInvariant()}",
             Filtros = filtros,
-            NombreArchivo = $"inventario_{DateTime.Today:yyyyMMdd}",
+            NombreArchivo = $"inventario_{HoraCostaRica.Hoy:yyyyMMdd}",
             Resumen =
             [
                 ("Productos activos", r.TotalProductos.ToString()),

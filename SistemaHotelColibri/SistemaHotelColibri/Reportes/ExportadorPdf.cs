@@ -1,3 +1,4 @@
+﻿using SistemaHotelColibri.Abstract.Comun;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -83,7 +84,7 @@ public class ExportadorPdf
             fila.ConstantItem(150).AlignRight().Column(columna =>
             {
                 columna.Item().AlignRight().Text(reporte.Codigo).Bold().FontColor(ColorEncabezado);
-                columna.Item().AlignRight().Text($"Generado: {DateTime.Now:dd/MM/yyyy HH:mm}").FontSize(8).FontColor(ColorTextoSuave);
+                columna.Item().AlignRight().Text($"Generado: {HoraCostaRica.Ahora:dd/MM/yyyy HH:mm}").FontSize(8).FontColor(ColorTextoSuave);
                 columna.Item().AlignRight().Text($"Por: {generadoPor}").FontSize(8).FontColor(ColorTextoSuave);
             });
         });

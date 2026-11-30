@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Reservas;
@@ -15,6 +15,8 @@ public class ReservaController : ControladorBase
     private readonly IObtenerReservaPorIdBL _obtenerPorIdBL;
     private readonly IEditarReservaBL _editarBL;
     private readonly IEliminarReservaBL _eliminarBL;
+    private readonly ICheckInReservaBL _checkInBL;
+    private readonly ICheckOutReservaBL _checkOutBL;
     private readonly IObtenerOpcionesReservaBL _opcionesBL;
     private readonly IClienteReservaBL _clienteReservaBL;
 
@@ -24,6 +26,8 @@ public class ReservaController : ControladorBase
         IObtenerReservaPorIdBL obtenerPorIdBL,
         IEditarReservaBL editarBL,
         IEliminarReservaBL eliminarBL,
+        ICheckInReservaBL checkInBL,
+        ICheckOutReservaBL checkOutBL,
         IObtenerOpcionesReservaBL opcionesBL,
         IClienteReservaBL clienteReservaBL)
     {
@@ -33,6 +37,8 @@ public class ReservaController : ControladorBase
         _obtenerPorIdBL = obtenerPorIdBL;
         _editarBL = editarBL;
         _eliminarBL = eliminarBL;
+        _checkInBL = checkInBL;
+        _checkOutBL = checkOutBL;
         _opcionesBL = opcionesBL;
     }
 
@@ -86,17 +92,27 @@ public class ReservaController : ControladorBase
 
     public async Task<IActionResult> Crear()
     {
-        await CargarListasAsync(0, 0);
+        await CargarListasAsync(0, 0, true);
         return View(new ReservaFormViewModel
         {
-            FechaEntrada = DateOnly.FromDateTime(DateTime.Today),
-            FechaSalida = DateOnly.FromDateTime(DateTime.Today).AddDays(1)
+            FechaEntrada = HoraCostaRica.Hoy,
+            FechaSalida = HoraCostaRica.Hoy.AddDays(1)
         });
     }
 
     [HttpPost]
     public async Task<IActionResult> Crear(ReservaFormViewModel modelo)
     {
+        var opciones = await _opcionesBL.ObtenerAsync(0, 0);
+        var habitacion = opciones.Habitaciones.FirstOrDefault(h => h.IdHabitacion == modelo.IdHabitacion);
+        if (habitacion != null)
+        {
+            modelo.PrecioNoche = habitacion.Precio;
+            ModelState.Remove(nameof(modelo.PrecioNoche));
+        }
+        modelo.EstadoReserva = Estados.Reserva.Pendiente;
+        ModelState.Remove(nameof(modelo.EstadoReserva));
+
         if (ModelState.IsValid)
         {
             var clienteListo = true;
@@ -139,7 +155,7 @@ public class ReservaController : ControladorBase
             }
         }
 
-        await CargarListasAsync(modelo.IdCliente ?? 0, modelo.IdHabitacion ?? 0);
+        await CargarListasAsync(modelo.IdCliente ?? 0, modelo.IdHabitacion ?? 0, true);
         return View(modelo);
     }
 
@@ -152,7 +168,7 @@ public class ReservaController : ControladorBase
             return RedirectToAction(nameof(Index));
         }
 
-        await CargarListasAsync(reserva.IdCliente, reserva.IdHabitacion);
+        await CargarListasAsync(reserva.IdCliente, reserva.IdHabitacion, false, reserva.EstadoReserva);
         return View(ReservaFormViewModel.DesdeDto(reserva));
     }
 
@@ -173,8 +189,22 @@ public class ReservaController : ControladorBase
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
         }
 
-        await CargarListasAsync(modelo.IdCliente ?? 0, modelo.IdHabitacion ?? 0);
+        await CargarListasAsync(modelo.IdCliente ?? 0, modelo.IdHabitacion ?? 0, false, modelo.EstadoReserva);
         return View(modelo);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CheckIn(int id)
+    {
+        MostrarResultado(await _checkInBL.CheckInAsync(id));
+        return RedirectToAction(nameof(Detalle), new { id });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CheckOut(int id)
+    {
+        MostrarResultado(await _checkOutBL.CheckOutAsync(id));
+        return RedirectToAction(nameof(Detalle), new { id });
     }
 
     [HttpPost]
@@ -184,9 +214,13 @@ public class ReservaController : ControladorBase
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task CargarListasAsync(int idCliente, int idHabitacion)
+    private async Task CargarListasAsync(int idCliente, int idHabitacion, bool esNueva = false, string? estadoActual = null)
     {
         ViewBag.Opciones = await _opcionesBL.ObtenerAsync(idCliente, idHabitacion);
-        ViewBag.EstadosReserva = Estados.Reserva.Todos;
+        ViewBag.EstadosReserva = esNueva
+            ? new[] { Estados.Reserva.Pendiente, Estados.Reserva.Confirmada }
+            : estadoActual is Estados.Reserva.CheckIn or Estados.Reserva.CheckOut
+                ? new[] { estadoActual }
+                : new[] { Estados.Reserva.Pendiente, Estados.Reserva.Confirmada, Estados.Reserva.Cancelada };
     }
 }

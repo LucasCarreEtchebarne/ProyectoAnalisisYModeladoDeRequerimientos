@@ -1,4 +1,4 @@
-using SistemaHotelColibri.Abstract.Comun;
+﻿using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Modelos.Clientes;
 using SistemaHotelColibri.Abstract.Modelos.Eventos;
 
@@ -45,7 +45,7 @@ internal static class ReglasEvento
         var fechaCambio = original == null
             || original.FechaEvento != evento.FechaEvento
             || original.IdEspacio != evento.IdEspacio;
-        if (fechaCambio && evento.FechaEvento < DateOnly.FromDateTime(DateTime.Today))
+        if (fechaCambio && evento.FechaEvento < HoraCostaRica.Hoy)
         {
             return Mensajes.EventoFechaPasada;
         }

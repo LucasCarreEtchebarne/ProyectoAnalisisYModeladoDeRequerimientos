@@ -139,7 +139,8 @@ public class SalonController : ControladorBase
         [
             TarjetaResumenViewModel.Crear("Pendientes", await Contar(Estados.Pedido.Pendiente), "bi-hourglass-split", "ambar", detalle: "cuentas abiertas"),
             TarjetaResumenViewModel.Crear("Confirmados", await Contar(Estados.Pedido.Confirmado), "bi-fire", "cielo", detalle: "en preparación"),
-            TarjetaResumenViewModel.Crear("Entregados", await Contar(Estados.Pedido.Entregado), "bi-bag-check", "verde", detalle: "pedidos cobrados"),
+            TarjetaResumenViewModel.Crear("Entregados", await Contar(Estados.Pedido.Entregado), "bi-bag-check", "verde",
+            detalle: "pedidos entregados"),
             TarjetaResumenViewModel.Crear("Cancelados", await Contar(Estados.Pedido.Cancelado), "bi-x-circle", "coral", detalle: "pedidos")
         ];
 
@@ -193,6 +194,12 @@ public class SalonController : ControladorBase
         }
         else
         {
+            if (destino.Tipo == Habitacion && destino.IdReserva == null)
+            {
+                MensajeError("Solo se pueden hacer pedidos a una habitación con una reserva en check-in.");
+                return RedirectToAction(nameof(Cuenta), new { tipo = destino.Tipo, id, categoria });
+            }
+
             resultado = await _cuentaBL.AbrirAsync(destino.NuevaCuenta(IdUsuarioActual), idProducto);
 
             // Un pedido para llevar nuevo pasa a identificarse por su número de pedido.
@@ -424,7 +431,7 @@ public class SalonController : ControladorBase
                     {
                         OcupacionHabitacionDto.Hospedada => $"Huésped: {actual!.NombreCliente}",
                         OcupacionHabitacionDto.Reservada => $"Reservada hoy para {actual!.NombreCliente} (sin check-in)",
-                        _ => $"{habitacion.TipoHabitacion} · sin huésped en check-in"
+                        _ => $"{habitacion.TipoHabitacion} · sin huésped en check-in: no se pueden cargar pedidos"
                     };
 
                     // Solo una reserva en check-in se liga al pedido (así el consumo queda a nombre del huésped).

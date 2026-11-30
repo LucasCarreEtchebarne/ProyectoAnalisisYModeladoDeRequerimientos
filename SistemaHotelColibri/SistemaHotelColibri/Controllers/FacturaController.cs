@@ -197,6 +197,7 @@ public class FacturaController : ControladorBase
         return View(modelo);
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Anular(int id)
     {
         var factura = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
@@ -211,6 +212,7 @@ public class FacturaController : ControladorBase
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Anular(int id, AnularFacturaViewModel modelo)
     {
         if (ModelState.IsValid)

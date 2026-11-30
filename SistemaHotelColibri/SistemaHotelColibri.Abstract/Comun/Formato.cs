@@ -6,7 +6,17 @@ public static class Formato
 {
     private static readonly CultureInfo Cultura = CulturaSistema.Crear();
 
-    public static string Colones(decimal monto) => "₡ " + monto.ToString("#,##0.00", Cultura);
+    private static readonly CultureInfo CulturaMonto = CrearCulturaMonto();
+
+    private static CultureInfo CrearCulturaMonto()
+    {
+        var cultura = (CultureInfo)CultureInfo.GetCultureInfo("es-CR").Clone();
+        cultura.NumberFormat.NumberDecimalSeparator = ",";
+        cultura.NumberFormat.NumberGroupSeparator = "\u00A0";
+        return cultura;
+    }
+
+    public static string Colones(decimal monto) => "₡" + monto.ToString("#,##0.00", CulturaMonto);
 
     public static string Cantidad(decimal cantidad) => cantidad.ToString("#,##0.###", Cultura);
 

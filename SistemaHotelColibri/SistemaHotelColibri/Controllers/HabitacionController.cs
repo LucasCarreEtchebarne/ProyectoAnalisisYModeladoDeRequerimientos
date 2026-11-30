@@ -109,6 +109,7 @@ public class HabitacionController : ControladorBase
         return View(habitacion);
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     public IActionResult Crear()
     {
         ViewBag.TiposHabitacion = Catalogos.TiposHabitacion;
@@ -117,6 +118,7 @@ public class HabitacionController : ControladorBase
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Crear(HabitacionFormViewModel modelo)
     {
         if (!ModelState.IsValid)
@@ -139,6 +141,7 @@ public class HabitacionController : ControladorBase
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Editar(int id)
     {
         var habitacion = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
@@ -154,6 +157,7 @@ public class HabitacionController : ControladorBase
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Editar(int id, HabitacionFormViewModel modelo)
     {
         modelo.IdHabitacion = id;
@@ -179,6 +183,7 @@ public class HabitacionController : ControladorBase
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Eliminar(int id)
     {
         MostrarResultado(await _eliminarBL.EliminarAsync(id));

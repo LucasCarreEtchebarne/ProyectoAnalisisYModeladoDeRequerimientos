@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Reportes;
@@ -130,7 +130,7 @@ public class ReporteController : ControladorBase
     // Por defecto se muestra el mes actual.
     private static FiltroReporte Filtro(DateOnly? desde, DateOnly? hasta)
     {
-        var hoy = DateOnly.FromDateTime(DateTime.Today);
+        var hoy = HoraCostaRica.Hoy;
         var inicioMes = new DateOnly(hoy.Year, hoy.Month, 1);
         return new FiltroReporte
         {

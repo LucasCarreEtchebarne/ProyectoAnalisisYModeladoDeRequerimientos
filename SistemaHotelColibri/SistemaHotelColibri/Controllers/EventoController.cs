@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Clientes;
@@ -87,7 +87,7 @@ public class EventoController : ControladorBase
     public async Task<IActionResult> Crear()
     {
         await CargarCatalogosAsync();
-        return View(new EventoFormViewModel { FechaEvento = DateOnly.FromDateTime(DateTime.Today) });
+        return View(new EventoFormViewModel { FechaEvento = HoraCostaRica.Hoy });
     }
 
     [HttpPost]

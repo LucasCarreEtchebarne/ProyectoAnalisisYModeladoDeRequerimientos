@@ -1,4 +1,5 @@
 @using SistemaHotelColibri.ViewModels.Reservas
+@using SistemaHotelColibri.Abstract.Modelos.Reservas
 @model ReservaFormViewModel
 @{
     ViewData["Title"] = "Nueva reserva";
@@ -7,15 +8,157 @@
 <div class="encabezado-pagina">
     <div>
         <h1>Nueva reserva</h1>
-        <p>Elegí un cliente registrado o escribí los datos de un cliente nuevo, y completá la reserva.</p>
+        <p>Primero las fechas y huéspedes, luego una habitación libre y por último el cliente.</p>
     </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
 </div>
 
-<form asp-action="Crear" method="post" class="tarjeta tarjeta-cuerpo" id="FormReserva">
-    <partial name="_Formulario" model="Model" />
-    <div class="d-flex gap-2 justify-content-end mt-4">
-        <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
-        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Guardar reserva</button>
+@{
+    var opciones = (OpcionesReservaDto)ViewBag.Opciones;
+    var hoy = HoraCostaRica.Hoy.ToString("yyyy-MM-dd");
+}
+
+<form asp-action="Crear" method="post" id="FormReserva">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="GuardarCliente" id="GuardarCliente" />
+
+    <div class="tarjeta tarjeta-cuerpo mb-3">
+        <h2 class="h6 mb-3">1. Fechas y huéspedes</h2>
+        <div class="row g-3 align-items-end">
+            <div class="col-6 col-md-3">
+                <label asp-for="FechaEntrada" class="form-label">Entrada</label>
+                <input asp-for="FechaEntrada" class="form-control" type="date" id="FechaEntrada" />
+                <span asp-validation-for="FechaEntrada" class="text-danger"></span>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="FechaSalida" class="form-label">Salida</label>
+                <input asp-for="FechaSalida" class="form-control" type="date" id="FechaSalida" />
+                <span asp-validation-for="FechaSalida" class="text-danger"></span>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="CantidadHuespedes" class="form-label">Huéspedes</label>
+                <input asp-for="CantidadHuespedes" class="form-control" type="number" min="1" step="1" id="CantidadHuespedes" />
+                <span asp-validation-for="CantidadHuespedes" class="text-danger"></span>
+            </div>
+            <div class="col-6 col-md-3">
+                <button type="button" class="btn btn-primary w-100" id="BuscarDisponibilidad"><i class="bi bi-search"></i> Buscar disponibilidad</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3 d-none" id="PasoHabitaciones">
+        <div class="col-12 col-lg-8">
+            <div class="tarjeta tarjeta-cuerpo">
+                <h2 class="h6 mb-3">2. Habitación disponible <span class="text-secondary fw-normal" id="TituloDisponibles"></span></h2>
+                <div class="row g-2" id="ListaHabitaciones">
+                    @foreach (var h in opciones.Habitaciones)
+                    {
+                        var ocupado = System.Text.Json.JsonSerializer.Serialize(h.Ocupado
+                            .Select(r => new { e = r.FechaEntrada.ToString("yyyy-MM-dd"), s = r.FechaSalida.ToString("yyyy-MM-dd") }));
+                        <div class="col-12 col-md-6 col-xl-4 tarjeta-habitacion" data-capacidad="@h.Capacidad" data-ocupado="@ocupado">
+                            <label class="metodo-pago w-100 d-block">
+                                <input type="radio" name="IdHabitacion" value="@h.IdHabitacion" data-precio="@h.Precio.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-numero="@h.Numero" checked="@(Model.IdHabitacion == h.IdHabitacion)" />
+                                <span class="d-block text-start">
+                                    <small class="text-secondary d-block">@h.Tipo · hasta @h.Capacidad personas</small>
+                                    <strong class="d-block">Habitación @h.Numero</strong>
+                                    <div>@Formato.Colones(h.Precio) por noche</div>
+                                </span>
+                            </label>
+                        </div>
+                    }
+                </div>
+                <div class="text-center text-secondary py-4 d-none" id="SinDisponibles">No hay habitaciones libres para esas fechas y huéspedes.</div>
+                <span asp-validation-for="IdHabitacion" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="tarjeta tarjeta-cuerpo">
+                <h2 class="h6 mb-3">Resumen</h2>
+                <div class="d-flex justify-content-between"><span>Habitación</span><strong id="ResHabitacion">—</strong></div>
+                <div class="d-flex justify-content-between"><span id="ResNoches">—</span><strong id="ResSubtotal">—</strong></div>
+                <div class="d-flex justify-content-between"><span>IVA 13 %</span><strong id="ResIva">—</strong></div>
+                <hr />
+                <div class="d-flex justify-content-between"><span>Total estimado</span><strong id="ResTotal">—</strong></div>
+                <button type="button" class="btn btn-primary w-100 mt-3" id="ContinuarCliente" disabled>Continuar con el cliente</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="tarjeta tarjeta-cuerpo d-none" id="PasoCliente">
+        <h2 class="h6 mb-3">3. Cliente y confirmación</h2>
+        <div class="selector-cliente mb-3" role="radiogroup" aria-label="Cliente de la reserva">
+            <label class="metodo-pago">
+                <input type="radio" name="ClienteNuevo" value="false" checked="@(!Model.ClienteNuevo)" />
+                <span><i class="bi bi-person-check"></i> Cliente registrado</span>
+            </label>
+            <label class="metodo-pago">
+                <input type="radio" name="ClienteNuevo" value="true" checked="@Model.ClienteNuevo" />
+                <span><i class="bi bi-person-plus"></i> Cliente nuevo</span>
+            </label>
+        </div>
+
+        <div class="tarjeta tarjeta-cuerpo bloque-cliente-nuevo mb-3" id="BloqueClienteNuevo">
+            <div class="row g-3">
+                <div class="col-12 col-md-4">
+                    <label asp-for="ClienteIdentificacion" class="form-label">Identificación *</label>
+                    <input asp-for="ClienteIdentificacion" class="form-control" maxlength="30" placeholder="Cédula o pasaporte" />
+                    <span asp-validation-for="ClienteIdentificacion" class="text-danger"></span>
+                </div>
+                <div class="col-12 col-md-4">
+                    <label asp-for="ClienteNombre" class="form-label">Nombre *</label>
+                    <input asp-for="ClienteNombre" class="form-control" maxlength="100" />
+                    <span asp-validation-for="ClienteNombre" class="text-danger"></span>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label asp-for="ClientePrimerApellido" class="form-label">Primer apellido *</label>
+                    <input asp-for="ClientePrimerApellido" class="form-control" maxlength="50" />
+                    <span asp-validation-for="ClientePrimerApellido" class="text-danger"></span>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label asp-for="ClienteSegundoApellido" class="form-label">Segundo apellido</label>
+                    <input asp-for="ClienteSegundoApellido" class="form-control" maxlength="50" />
+                    <span asp-validation-for="ClienteSegundoApellido" class="text-danger"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="ClienteTelefono" class="form-label">Teléfono</label>
+                    <input asp-for="ClienteTelefono" class="form-control" maxlength="20" placeholder="8888-8888" />
+                    <span asp-validation-for="ClienteTelefono" class="text-danger"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="ClienteCorreo" class="form-label">Correo electrónico</label>
+                    <input asp-for="ClienteCorreo" class="form-control" type="email" maxlength="150" />
+                    <span asp-validation-for="ClienteCorreo" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-12" id="BloqueClienteRegistrado">
+                <label asp-for="IdCliente" class="form-label">Cliente *</label>
+                <select asp-for="IdCliente" class="form-select">
+                    <option value="">Seleccione un cliente</option>
+                    @foreach (var c in opciones.Clientes)
+                    {
+                        <option value="@c.IdCliente" selected="@(Model.IdCliente == c.IdCliente)">@c.Texto</option>
+                    }
+                </select>
+                <span asp-validation-for="IdCliente" class="text-danger"></span>
+            </div>
+            <div class="col-12 col-md-4">
+                <label asp-for="PlacaVehiculo" class="form-label">Placa del vehículo</label>
+                <input asp-for="PlacaVehiculo" class="form-control" maxlength="10" />
+                <span asp-validation-for="PlacaVehiculo" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Observaciones" class="form-label">Observaciones</label>
+                <textarea asp-for="Observaciones" class="form-control" rows="3" maxlength="250"></textarea>
+                <span asp-validation-for="Observaciones" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="d-flex gap-2 justify-content-end mt-4">
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Guardar reserva</button>
+        </div>
     </div>
 </form>
 
@@ -42,6 +185,91 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const entrada = document.getElementById('FechaEntrada');
+            const salida = document.getElementById('FechaSalida');
+            const huespedes = document.getElementById('CantidadHuespedes');
+            const paso2 = document.getElementById('PasoHabitaciones');
+            const paso3 = document.getElementById('PasoCliente');
+            const continuar = document.getElementById('ContinuarCliente');
+            const tarjetas = document.querySelectorAll('.tarjeta-habitacion');
+            const hoy = '@hoy';
+            const iva = 0.13;
+
+            function dinero(n) {
+                return '₡' + n.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+            function sumarDia(valor) {
+                const d = new Date(valor + 'T00:00:00');
+                d.setDate(d.getDate() + 1);
+                return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+            }
+            function noches() {
+                return Math.round((new Date(salida.value) - new Date(entrada.value)) / 86400000);
+            }
+            function fechasValidas() {
+                return entrada.value && salida.value && salida.value > entrada.value && entrada.value >= hoy;
+            }
+            function resumen() {
+                const marcada = document.querySelector('input[name="IdHabitacion"]:checked');
+                continuar.disabled = !marcada;
+                if (!marcada || !fechasValidas()) return;
+                const n = noches(), precio = parseFloat(marcada.dataset.precio);
+                const subtotal = n * precio, impuesto = subtotal * iva;
+                document.getElementById('ResHabitacion').textContent = 'Habitación ' + marcada.dataset.numero;
+                document.getElementById('ResNoches').textContent = n + ' noche(s) × ' + dinero(precio);
+                document.getElementById('ResSubtotal').textContent = dinero(subtotal);
+                document.getElementById('ResIva').textContent = dinero(impuesto);
+                document.getElementById('ResTotal').textContent = dinero(subtotal + impuesto);
+            }
+            function buscar() {
+                if (!fechasValidas()) {
+                    alert('Elegí una entrada desde hoy y una salida posterior a la entrada.');
+                    return;
+                }
+                const gente = parseInt(huespedes.value, 10) || 1;
+                let visibles = 0;
+                tarjetas.forEach(function (t) {
+                    const rangos = JSON.parse(t.dataset.ocupado || '[]');
+                    const choca = rangos.some(function (r) { return entrada.value < r.s && salida.value > r.e; });
+                    const libre = !choca && parseInt(t.dataset.capacidad, 10) >= gente;
+                    t.classList.toggle('d-none', !libre);
+                    const radio = t.querySelector('input');
+                    radio.disabled = !libre;
+                    if (!libre) radio.checked = false;
+                    if (libre) visibles++;
+                });
+                document.getElementById('SinDisponibles').classList.toggle('d-none', visibles > 0);
+                document.getElementById('TituloDisponibles').textContent = '· ' + noches() + ' noche(s)';
+                paso2.classList.remove('d-none');
+                resumen();
+            }
+
+            entrada.min = hoy;
+            entrada.addEventListener('change', function () {
+                if (entrada.value) {
+                    salida.min = sumarDia(entrada.value);
+                    if (!salida.value || salida.value < salida.min) salida.value = salida.min;
+                }
+            });
+            document.getElementById('BuscarDisponibilidad').addEventListener('click', buscar);
+            [entrada, salida, huespedes].forEach(function (e) {
+                e.addEventListener('change', function () { if (!paso2.classList.contains('d-none')) buscar(); });
+            });
+            tarjetas.forEach(function (t) { t.querySelector('input').addEventListener('change', resumen); });
+            continuar.addEventListener('click', function () {
+                paso3.classList.remove('d-none');
+                paso3.scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // Si el servidor devolvió errores, se vuelve a mostrar todo.
+            if (document.querySelector('input[name="IdHabitacion"]:checked') || @(ViewData.ModelState.IsValid ? "false" : "true")) {
+                if (fechasValidas()) buscar();
+                paso3.classList.remove('d-none');
+            }
+        })();
+    </script>
     <script>
         (function () {
             const formulario = document.getElementById('FormReserva');

@@ -84,6 +84,8 @@ public static class DependencyInjection
         services.AddScoped<IObtenerReservaPorIdBL, ObtenerReservaPorIdBL>();
         services.AddScoped<IEditarReservaBL, EditarReservaBL>();
         services.AddScoped<IEliminarReservaBL, EliminarReservaBL>();
+        services.AddScoped<ICheckInReservaBL, CheckInReservaBL>();
+        services.AddScoped<ICheckOutReservaBL, CheckOutReservaBL>();
         services.AddScoped<IObtenerOpcionesReservaBL, ObtenerOpcionesReservaBL>();
 
         services.AddScoped<IAgregarEventoBL, AgregarEventoBL>();
