@@ -11,7 +11,10 @@
         <h1>Inventario</h1>
         <p>Productos e insumos del restaurante y de las habitaciones.</p>
     </div>
-    <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-lg"></i> Nuevo producto</a>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Movimientos"><i class="bi bi-arrow-left-right"></i> Movimientos</a>
+        <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-lg"></i> Nuevo producto</a>
+    </div>
 </div>
 
 <partial name="_TarjetasResumen" model="(List<TarjetaResumenViewModel>)ViewBag.Resumen" />

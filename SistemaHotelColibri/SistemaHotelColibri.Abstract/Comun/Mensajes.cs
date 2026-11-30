@@ -188,4 +188,15 @@ public static class Mensajes
     public const string PagoRegistrado = "Pago de {0} registrado.";
     public const string PagoRegistradoFacturaPagada = "Pago de {0} registrado. La factura quedó pagada.";
     public const string NoExistenFacturas = "No se encontraron facturas.";
+
+    public const string RecetaGuardada = "La receta se guardó correctamente.";
+    public const string ErrorGuardarReceta = "No se pudo guardar la receta, intente nuevamente.";
+    public const string RecetaProductoInvalido = "Seleccione un producto del menú válido.";
+    public const string RecetaSinIngredientes = "Agregue al menos un ingrediente a la receta.";
+    public const string RecetaCantidadInvalida = "Cada cantidad debe ser mayor a cero y tener máximo 3 decimales.";
+    public const string RecetaIngredienteRepetido = "Un ingrediente no puede repetirse en la misma receta.";
+    public const string RecetaIngredienteInvalido = "Alguno de los ingredientes no existe o está inactivo en el inventario.";
+    public const string StockInsuficienteIngrediente = "No hay suficiente «{0}» en el inventario: se necesitan {1} {2} y hay {3}.";
+    public const string MotivoConsumoPedido = "Consumo por pedido #{0}";
+    public const string MotivoDevolucionPedido = "Devolución por cambio o inactivación del pedido #{0}";
 }

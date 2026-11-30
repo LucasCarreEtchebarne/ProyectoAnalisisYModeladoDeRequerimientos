@@ -82,12 +82,16 @@ public static class DependencyInjection
         services.AddScoped<IObtenerMenuPorIdDA, ObtenerMenuPorIdDA>();
         services.AddScoped<IEditarMenuDA, EditarMenuDA>();
         services.AddScoped<IEliminarMenuDA, EliminarMenuDA>();
+        services.AddScoped<IObtenerRecetaDA, ObtenerRecetaDA>();
+                services.AddScoped<IObtenerOpcionesRecetaDA, ObtenerOpcionesRecetaDA>();
+                services.AddScoped<IGuardarRecetaDA, GuardarRecetaDA>();
         services.AddScoped<IExisteNombreMenuDA, ExisteNombreMenuDA>();
         services.AddScoped<IObtenerInventarioDA, ObtenerInventarioDA>();
         services.AddScoped<IObtenerInventarioPorIdDA, ObtenerInventarioPorIdDA>();
         services.AddScoped<IEditarInventarioDA, EditarInventarioDA>();
         services.AddScoped<IEliminarInventarioDA, EliminarInventarioDA>();
         services.AddScoped<IObtenerAlertasInventarioDA, ObtenerAlertasInventarioDA>();
+        services.AddScoped<IObtenerMovimientosInventarioDA, ObtenerMovimientosInventarioDA>();
         services.AddScoped<IObtenerCategoriaInventarioDA, ObtenerCategoriaInventarioDA>();
 
         services.AddScoped<IAgregarMesaDA, AgregarMesaDA>();

@@ -30,7 +30,15 @@ public class AgregarPedidoBL : IAgregarPedidoBL
             return ResultadoOperacion.Error(error);
         }
 
-        var idPedido = await _agregarPedidoDA.AgregarAsync(pedido);
+        int idPedido;
+        try
+        {
+            idPedido = await _agregarPedidoDA.AgregarAsync(pedido);
+        }
+        catch (StockInsuficienteException ex)
+        {
+            return ResultadoOperacion.Error(ex.Message);
+        }
 
         return ResultadoOperacion.Ok(
             "El pedido se registró correctamente.", idPedido);

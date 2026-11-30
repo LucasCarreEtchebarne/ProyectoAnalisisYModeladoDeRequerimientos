@@ -17,6 +17,7 @@ public class InventarioController : ControladorBase
     private readonly IEliminarInventarioBL _eliminarBL;
     private readonly IObtenerAlertasInventarioBL _obtenerAlertasBL;
     private readonly IObtenerCategoriaInventarioBL _obtenerCategoriasBL;
+    private readonly IObtenerMovimientosInventarioBL _obtenerMovimientosBL;
 
     public InventarioController(
         IAgregarInventarioBL agregarBL,
@@ -25,8 +26,10 @@ public class InventarioController : ControladorBase
         IEditarInventarioBL editarBL,
         IEliminarInventarioBL eliminarBL,
         IObtenerAlertasInventarioBL obtenerAlertasBL,
-        IObtenerCategoriaInventarioBL obtenerCategoriasBL)
+        IObtenerCategoriaInventarioBL obtenerCategoriasBL,
+        IObtenerMovimientosInventarioBL obtenerMovimientosBL)
     {
+        _obtenerMovimientosBL = obtenerMovimientosBL;
         _agregarBL = agregarBL;
         _obtenerBL = obtenerBL;
         _obtenerPorIdBL = obtenerPorIdBL;
@@ -40,6 +43,31 @@ public class InventarioController : ControladorBase
     {
         ViewBag.UnidadesMedida = Catalogos.UnidadesMedida;
         ViewBag.Categorias = await _obtenerCategoriasBL.ObtenerAsync(Estados.CategoriaInventario.Activo);
+    }
+
+    public async Task<IActionResult> Movimientos(string? busqueda, string? tipo, int pagina = 1)
+    {
+        var tipoSeleccionado = tipo ?? FiltroListado.TodosLosEstados;
+
+        var filtro = new FiltroListado
+        {
+            Busqueda = busqueda,
+            Estado = tipoSeleccionado == FiltroListado.TodosLosEstados ? null : tipoSeleccionado,
+            Pagina = pagina
+        };
+
+        ViewBag.Busqueda = new BarraBusquedaViewModel
+        {
+            Busqueda = busqueda,
+            Placeholder = "Producto o motivo",
+            Filtros =
+            [
+                FiltroSeleccion.Crear("tipo", "Tipo",
+                    new[] { "Entrada", "Salida", FiltroListado.TodosLosEstados }, tipoSeleccionado)
+            ]
+        };
+
+        return View(await _obtenerMovimientosBL.ObtenerAsync(filtro));
     }
 
     public async Task<IActionResult> Index(string? busqueda, string? estado, int pagina = 1)

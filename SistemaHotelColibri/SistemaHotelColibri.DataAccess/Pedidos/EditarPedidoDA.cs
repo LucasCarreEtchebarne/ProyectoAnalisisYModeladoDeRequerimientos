@@ -4,6 +4,7 @@ using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Pedidos;
 using SistemaHotelColibri.Abstract.Modelos.Pedidos;
 using SistemaHotelColibri.DataAccess.Contexto;
 using SistemaHotelColibri.DataAccess.Entidades;
+using SistemaHotelColibri.DataAccess.Inventarios;
 
 namespace SistemaHotelColibri.DataAccess.Pedidos;
 
@@ -53,7 +54,12 @@ public class EditarPedidoDA : IEditarPedidoDA
 
         await _contexto.SaveChangesAsync();
 
-        // Si el pedido cambió de mesa, la anterior se libera y la nueva queda ocupada.
+        await ConsumoInventario.DevolverAsync(_contexto, pedido.IdPedido, pedido.IdUsuario);
+        await ConsumoInventario.DescontarAsync(_contexto, pedido.IdPedido, pedido.IdUsuario,
+            pedido.Detalles.Select(d => (d.IdProductoMenu, (decimal)d.Cantidad)));
+        await ConsumoInventario.RehabilitarPlatosAsync(_contexto);
+
+        // Si el pedido cambió
         if (mesaAnterior != pedido.IdMesa)
         {
             await SincronizadorMesaPedido.LiberarAsync(_contexto, mesaAnterior, pedido.IdPedido);
@@ -72,15 +78,25 @@ public class EditarPedidoDA : IEditarPedidoDA
             .Select(p => p.IdMesa)
             .FirstOrDefaultAsync();
 
+        await using var transaccion = await _contexto.Database.BeginTransactionAsync();
+
+        var idUsuario = await _contexto.Pedido
+            .Where(p => p.IdPedido == idPedido)
+            .Select(p => p.IdUsuario)
+            .FirstOrDefaultAsync();
+
         var afectados = await PendienteSinFactura(idPedido)
             .ExecuteUpdateAsync(cambios => cambios
                 .SetProperty(p => p.EstadoPedido, Estados.Pedido.Inactivo));
 
         if (afectados > 0)
         {
+            await ConsumoInventario.DevolverAsync(_contexto, idPedido, idUsuario);
+            await ConsumoInventario.RehabilitarPlatosAsync(_contexto);
             await SincronizadorMesaPedido.LiberarAsync(_contexto, idMesa, idPedido);
         }
 
+        await transaccion.CommitAsync();
         return afectados > 0;
     }
 

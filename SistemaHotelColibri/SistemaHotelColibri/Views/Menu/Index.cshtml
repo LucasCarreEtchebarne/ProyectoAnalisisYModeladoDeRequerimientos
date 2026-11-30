@@ -13,7 +13,9 @@
     </div>
     @if (esAdministrador)
     {
-        <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-lg"></i> Nuevo producto</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" asp-action="Receta"><i class="bi bi-journal-plus"></i> Nueva receta</a>            <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-lg"></i> Nuevo producto</a>
+        </div>
     }
 </div>
 
