@@ -1,4 +1,4 @@
-@using System.Globalization
+﻿@using System.Globalization
 @using SistemaHotelColibri.ViewModels.Inicio
 @model InicioViewModel
 @{
@@ -7,16 +7,16 @@
 
     var nombre = User.FindFirst(Reclamos.NombreCompleto)?.Value ?? User.Identity?.Name ?? string.Empty;
     var primerNombre = nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? nombre;
-    var hora = DateTime.Now.Hour;
+    var hora = HoraCostaRica.Ahora.Hour;
     var saludo = hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
 
-    var fechaHoy = DateTime.Now.ToString("dddd, d 'de' MMMM 'de' yyyy", new CultureInfo("es-CR"));
+    var fechaHoy = HoraCostaRica.Ahora.ToString("dddd, d 'de' MMMM 'de' yyyy", new CultureInfo("es-CR"));
     fechaHoy = char.ToUpper(fechaHoy[0]) + fechaHoy[1..];
 
     string Vence(DateTime? fecha)
     {
         if (fecha == null) return "Sin fecha límite";
-        if (fecha.Value.Date == DateTime.Today) return "Hoy a las " + fecha.Value.ToString("HH:mm");
+        if (fecha.Value.Date == HoraCostaRica.Hoy.ToDateTime(TimeOnly.MinValue)) return "Hoy a las " + fecha.Value.ToString("HH:mm");
         return fecha.Value.ToString("dd/MM/yyyy HH:mm");
     }
 

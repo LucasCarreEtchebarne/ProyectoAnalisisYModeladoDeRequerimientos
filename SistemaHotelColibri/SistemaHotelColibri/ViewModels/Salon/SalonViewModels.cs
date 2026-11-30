@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SistemaHotelColibri.Abstract.Comun;
@@ -38,7 +38,7 @@ public class CuadroViewModel
 
     public int Productos => Cuenta?.Detalles.Sum(detalle => detalle.Cantidad) ?? 0;
 
-    public int MinutosAbierta => Cuenta == null ? 0 : (int)Math.Max(0, (DateTime.Now - Cuenta.FechaHoraPedido).TotalMinutes);
+    public int MinutosAbierta => Cuenta == null ? 0 : (int)Math.Max(0, (HoraCostaRica.Ahora - Cuenta.FechaHoraPedido).TotalMinutes);
 }
 
 // Pantalla para tomar el pedido: menú por categorías a la izquierda y la cuenta a la derecha.

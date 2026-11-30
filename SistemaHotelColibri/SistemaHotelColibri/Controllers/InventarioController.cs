@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Inventarios;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.ViewModels.Comun;
 using SistemaHotelColibri.ViewModels.Inventarios;
 
@@ -17,6 +18,8 @@ public class InventarioController : ControladorBase
     private readonly IEliminarInventarioBL _eliminarBL;
     private readonly IObtenerAlertasInventarioBL _obtenerAlertasBL;
     private readonly IObtenerCategoriaInventarioBL _obtenerCategoriasBL;
+    private readonly IObtenerMovimientosInventarioBL _obtenerMovimientosBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public InventarioController(
         IAgregarInventarioBL agregarBL,
@@ -25,8 +28,12 @@ public class InventarioController : ControladorBase
         IEditarInventarioBL editarBL,
         IEliminarInventarioBL eliminarBL,
         IObtenerAlertasInventarioBL obtenerAlertasBL,
-        IObtenerCategoriaInventarioBL obtenerCategoriasBL)
+        IObtenerCategoriaInventarioBL obtenerCategoriasBL,
+        IObtenerMovimientosInventarioBL obtenerMovimientosBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
+        _obtenerMovimientosBL = obtenerMovimientosBL;
         _agregarBL = agregarBL;
         _obtenerBL = obtenerBL;
         _obtenerPorIdBL = obtenerPorIdBL;
@@ -40,6 +47,31 @@ public class InventarioController : ControladorBase
     {
         ViewBag.UnidadesMedida = Catalogos.UnidadesMedida;
         ViewBag.Categorias = await _obtenerCategoriasBL.ObtenerAsync(Estados.CategoriaInventario.Activo);
+    }
+
+    public async Task<IActionResult> Movimientos(string? busqueda, string? tipo, int pagina = 1)
+    {
+        var tipoSeleccionado = tipo ?? FiltroListado.TodosLosEstados;
+
+        var filtro = new FiltroListado
+        {
+            Busqueda = busqueda,
+            Estado = tipoSeleccionado == FiltroListado.TodosLosEstados ? null : tipoSeleccionado,
+            Pagina = pagina
+        };
+
+        ViewBag.Busqueda = new BarraBusquedaViewModel
+        {
+            Busqueda = busqueda,
+            Placeholder = "Producto o motivo",
+            Filtros =
+            [
+                FiltroSeleccion.Crear("tipo", "Tipo",
+                    new[] { "Entrada", "Salida", FiltroListado.TodosLosEstados }, tipoSeleccionado)
+            ]
+        };
+
+        return View(await _obtenerMovimientosBL.ObtenerAsync(filtro));
     }
 
     public async Task<IActionResult> Index(string? busqueda, string? estado, int pagina = 1)
@@ -119,6 +151,8 @@ public class InventarioController : ControladorBase
             return View(modelo);
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Inventario, AccionesBitacora.Crear,
+            resultado.IdGenerado, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
@@ -155,6 +189,8 @@ public class InventarioController : ControladorBase
             return View(modelo);
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Inventario, AccionesBitacora.Editar,
+            id, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }
@@ -162,7 +198,14 @@ public class InventarioController : ControladorBase
     [HttpPost]
     public async Task<IActionResult> Eliminar(int id)
     {
-        MostrarResultado(await _eliminarBL.EliminarAsync(id));
+        var resultado = await _eliminarBL.EliminarAsync(id);
+        if (resultado.Exito)
+        {
+            await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Inventario, AccionesBitacora.Inactivar,
+                id, resultado.Mensaje);
+        }
+
+        MostrarResultado(resultado);
         return RedirectToAction(nameof(Index));
     }
 }

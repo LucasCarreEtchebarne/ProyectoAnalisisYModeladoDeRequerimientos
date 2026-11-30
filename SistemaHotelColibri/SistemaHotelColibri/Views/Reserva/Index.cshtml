@@ -60,7 +60,7 @@
                                 <form asp-action="Eliminar" asp-route-id="@r.IdReserva" method="post" class="d-inline"
                                       data-confirmar="¿Desea cancelar la reserva de @r.NombreCliente en la habitación @r.NumeroHabitacion (@Formato.Fecha(r.FechaEntrada) al @Formato.Fecha(r.FechaSalida))?"
                                       data-confirmar-boton="Cancelar reserva">
-                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Cancelar" aria-label="Cancelar"><i class="bi bi-slash-circle"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Cancelar" aria-label="Cancelar"><i class="bi bi-slash-circle" aria-hidden="true"></i> Cancelar</button>
                                 </form>
                             }
                         </td>

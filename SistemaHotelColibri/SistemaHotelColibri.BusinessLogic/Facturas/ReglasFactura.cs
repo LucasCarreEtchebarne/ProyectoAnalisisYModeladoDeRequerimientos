@@ -1,4 +1,4 @@
-using SistemaHotelColibri.Abstract.Comun;
+﻿using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Modelos.Facturas;
 
 namespace SistemaHotelColibri.BusinessLogic.Facturas;
@@ -22,7 +22,12 @@ internal static class ReglasFactura
             return Mensajes.ReservaYaFacturada;
         }
 
-        return reserva.CantidadNoches <= 0 ? Mensajes.ReservaSinNoches : null;
+        if (reserva.CantidadNoches <= 0)
+        {
+            return Mensajes.ReservaSinNoches;
+        }
+
+        return reserva.PrecioNoche <= 0 ? Mensajes.ReservaMontoCero : null;
     }
 
     public static string? ValidarPedido(PedidoFacturableDto? pedido)
@@ -75,7 +80,7 @@ internal static class ReglasFactura
             TipoFactura = tipoFactura,
             IdCliente = idCliente,
             IdUsuario = idUsuario,
-            FechaEmision = DateTime.Now,
+            FechaEmision = HoraCostaRica.Ahora,
             Subtotal = totales.Subtotal,
             MontoServicio = totales.Servicio,
             MontoIva = totales.Iva,

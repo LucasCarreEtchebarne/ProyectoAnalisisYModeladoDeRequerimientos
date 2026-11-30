@@ -84,6 +84,15 @@ public static class Mensajes
     public const string ErrorCancelarReserva = "No se pudo cancelar la reserva, intente nuevamente.";
     public const string ReservaYaCancelada = "La reserva ya se encuentra cancelada.";
     public const string ReservaYaEmpezo = "No se puede cancelar una reserva que ya empezó.";
+    public const string ReservaEstadoInicialInvalido = "Una reserva nueva solo puede crearse como Pendiente o Confirmada.";
+    public const string ReservaEstadoPorBoton = "El check-in y el check-out se registran con los botones de la reserva.";
+    public const string ReservaPrecioInvalido = "La habitación no tiene un precio válido. El precio por noche debe ser mayor a cero.";
+    public const string CheckInNoPermitido = "Solo se puede hacer check-in a reservas Pendientes o Confirmadas.";
+    public const string CheckInFueraDeFecha = "El check-in solo se puede registrar desde la fecha de entrada y antes de la fecha de salida.";
+    public const string CheckOutNoPermitido = "Solo se puede hacer check-out a reservas en check-in.";
+    public const string CheckInRegistrado = "Check-in registrado correctamente.";
+    public const string CheckOutRegistrado = "Check-out registrado correctamente.";
+    public const string ReservaMontoCero = "No se puede facturar una reserva con monto en cero.";
     public const string ReservaHabitacionNoDisponible = "La habitación no se encuentra disponible para las fechas seleccionadas.";
     public const string ReservaCamposIncompletos = "Se debe completar la información faltante.";
     public const string ClienteNoRegistrado = "El cliente no se encuentra registrado.";
@@ -179,4 +188,15 @@ public static class Mensajes
     public const string PagoRegistrado = "Pago de {0} registrado.";
     public const string PagoRegistradoFacturaPagada = "Pago de {0} registrado. La factura quedó pagada.";
     public const string NoExistenFacturas = "No se encontraron facturas.";
+
+    public const string RecetaGuardada = "La receta se guardó correctamente.";
+    public const string ErrorGuardarReceta = "No se pudo guardar la receta, intente nuevamente.";
+    public const string RecetaProductoInvalido = "Seleccione un producto del menú válido.";
+    public const string RecetaSinIngredientes = "Agregue al menos un ingrediente a la receta.";
+    public const string RecetaCantidadInvalida = "Cada cantidad debe ser mayor a cero y tener máximo 3 decimales.";
+    public const string RecetaIngredienteRepetido = "Un ingrediente no puede repetirse en la misma receta.";
+    public const string RecetaIngredienteInvalido = "Alguno de los ingredientes no existe o está inactivo en el inventario.";
+    public const string StockInsuficienteIngrediente = "No hay suficiente «{0}» en el inventario: se necesitan {1} {2} y hay {3}.";
+    public const string MotivoConsumoPedido = "Consumo por pedido #{0}";
+    public const string MotivoDevolucionPedido = "Devolución por cambio o inactivación del pedido #{0}";
 }

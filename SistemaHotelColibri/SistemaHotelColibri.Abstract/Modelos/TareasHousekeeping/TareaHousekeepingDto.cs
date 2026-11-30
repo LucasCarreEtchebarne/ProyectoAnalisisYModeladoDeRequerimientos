@@ -20,5 +20,5 @@ public class TareaHousekeepingDto
 
     public bool EstaActiva => Estados.Tarea.Activos.Contains(EstadoTarea);
 
-    public bool EstaVencida => EstaActiva && FechaLimite.HasValue && FechaLimite.Value < DateTime.Now;
+    public bool EstaVencida => EstaActiva && FechaLimite.HasValue && FechaLimite.Value < HoraCostaRica.Ahora;
 }

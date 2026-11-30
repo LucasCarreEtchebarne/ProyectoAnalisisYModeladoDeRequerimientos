@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Reportes
+﻿@using SistemaHotelColibri.Abstract.Modelos.Reportes
 @using SistemaHotelColibri.ViewModels.Reportes
 @model ReporteInventarioDto
 @{
@@ -16,7 +16,7 @@
 <div class="encabezado-pagina">
     <div>
         <h1>Inventario</h1>
-        <p>REP-004 · Existencias al @Formato.Fecha(DateOnly.FromDateTime(DateTime.Today)) · Movimientos del @Formato.Fecha(Model.Desde) al @Formato.Fecha(Model.Hasta)</p>
+        <p>REP-004 · Existencias al @Formato.Fecha(HoraCostaRica.Hoy) · Movimientos del @Formato.Fecha(Model.Desde) al @Formato.Fecha(Model.Hasta)</p>
     </div>
     <partial name="_Exportar" />
 </div>

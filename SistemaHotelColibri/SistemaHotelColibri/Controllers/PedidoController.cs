@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Clientes;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Menus;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Mesas;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Pedidos;
@@ -23,6 +24,7 @@ public class PedidoController : ControladorBase
     private readonly IObtenerReservaBL _obtenerReservaBL;
     private readonly IObtenerClienteBL _obtenerClienteBL;
     private readonly IObtenerMenuBL _obtenerMenuBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public PedidoController(
         IAgregarPedidoBL agregarPedidoBL,
@@ -32,8 +34,10 @@ public class PedidoController : ControladorBase
         IObtenerMesaBL obtenerMesaBL,
         IObtenerReservaBL obtenerReservaBL,
         IObtenerClienteBL obtenerClienteBL,
-        IObtenerMenuBL obtenerMenuBL)
+        IObtenerMenuBL obtenerMenuBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _agregarPedidoBL = agregarPedidoBL;
         _editarPedidoBL = editarPedidoBL;
         _obtenerPedidoBL = obtenerPedidoBL;
@@ -84,6 +88,8 @@ public class PedidoController : ControladorBase
 
             if (resultado.Exito)
             {
+                await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Pedidos, AccionesBitacora.Crear,
+                    resultado.IdGenerado, resultado.Mensaje);
                 MensajeExito(resultado.Mensaje);
                 return RedirectToAction(nameof(Detalle), new { id = resultado.IdGenerado });
             }
@@ -133,6 +139,8 @@ public class PedidoController : ControladorBase
 
             if (resultado.Exito)
             {
+                await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Pedidos, AccionesBitacora.Editar,
+                    id, resultado.Mensaje);
                 MensajeExito(resultado.Mensaje);
                 return RedirectToAction(nameof(Detalle), new { id });
             }
@@ -152,7 +160,8 @@ public class PedidoController : ControladorBase
     [HttpPost]
     public async Task<IActionResult> Inactivar(int id)
     {
-        MostrarResultado(await _editarPedidoBL.InactivarAsync(id));
+        await MostrarResultadoAsync(await _editarPedidoBL.InactivarAsync(id), _bitacoraBL,
+            ModulosBitacora.Pedidos, AccionesBitacora.Inactivar, id);
         return RedirectToAction(nameof(Detalle), new { id });
     }
 

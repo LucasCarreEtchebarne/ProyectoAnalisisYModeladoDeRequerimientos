@@ -1,7 +1,7 @@
-@using SistemaHotelColibri.Abstract.Modelos.Reportes
+﻿@using SistemaHotelColibri.Abstract.Modelos.Reportes
 @model FiltroReporte
 @{
-    var hoy = DateOnly.FromDateTime(DateTime.Today);
+    var hoy = HoraCostaRica.Hoy;
     var inicioMes = new DateOnly(hoy.Year, hoy.Month, 1);
     var accion = ViewContext.RouteData.Values["action"]?.ToString();
     var rapidos = new[]

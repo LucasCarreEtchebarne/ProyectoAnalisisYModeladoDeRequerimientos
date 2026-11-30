@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Facturas;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.Abstract.Modelos.Facturas;
 using SistemaHotelColibri.ViewModels.Comun;
 using SistemaHotelColibri.ViewModels.Facturas;
@@ -22,6 +23,7 @@ public class FacturaController : ControladorBase
     private readonly IRegistrarFacturaConsolidadaBL _facturaConsolidadaBL;
     private readonly IAnularFacturaBL _anularBL;
     private readonly IRegistrarPagoBL _registrarPagoBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public FacturaController(
         IObtenerFacturaBL obtenerBL,
@@ -32,8 +34,10 @@ public class FacturaController : ControladorBase
         IRegistrarFacturaRestauranteBL facturaRestauranteBL,
         IRegistrarFacturaConsolidadaBL facturaConsolidadaBL,
         IAnularFacturaBL anularBL,
-        IRegistrarPagoBL registrarPagoBL)
+        IRegistrarPagoBL registrarPagoBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _obtenerBL = obtenerBL;
         _obtenerPorIdBL = obtenerPorIdBL;
         _reservasFacturablesBL = reservasFacturablesBL;
@@ -106,7 +110,7 @@ public class FacturaController : ControladorBase
     public async Task<IActionResult> Hospedaje(int idReserva)
     {
         var resultado = await _facturaHospedajeBL.RegistrarAsync(idReserva, IdUsuarioActual);
-        return ResultadoFactura(resultado, nameof(Hospedaje));
+        return await ResultadoFacturaAsync(resultado, nameof(Hospedaje));
     }
 
     public async Task<IActionResult> Restaurante(string? busqueda)
@@ -119,7 +123,7 @@ public class FacturaController : ControladorBase
     public async Task<IActionResult> Restaurante(int idPedido)
     {
         var resultado = await _facturaRestauranteBL.RegistrarAsync(idPedido, IdUsuarioActual);
-        return ResultadoFactura(resultado, nameof(Restaurante));
+        return await ResultadoFacturaAsync(resultado, nameof(Restaurante));
     }
 
     public async Task<IActionResult> Consolidada(string? busqueda, int? idReserva)
@@ -154,6 +158,8 @@ public class FacturaController : ControladorBase
             return RedirectToAction(nameof(Consolidada), new { idReserva });
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Facturacion, AccionesBitacora.Crear,
+            resultado.IdGenerado, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id = resultado.IdGenerado });
     }
@@ -179,6 +185,8 @@ public class FacturaController : ControladorBase
             var resultado = await _registrarPagoBL.RegistrarAsync(modelo.ADto(id), IdUsuarioActual);
             if (resultado.Exito)
             {
+                await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Facturacion, AccionesBitacora.Pagar,
+                    id, resultado.Mensaje);
                 MensajeExito(resultado.Mensaje);
                 return RedirectToAction(nameof(Detalle), new { id });
             }
@@ -197,6 +205,7 @@ public class FacturaController : ControladorBase
         return View(modelo);
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Anular(int id)
     {
         var factura = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
@@ -211,6 +220,7 @@ public class FacturaController : ControladorBase
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Anular(int id, AnularFacturaViewModel modelo)
     {
         if (ModelState.IsValid)
@@ -218,6 +228,8 @@ public class FacturaController : ControladorBase
             var resultado = await _anularBL.AnularAsync(id, modelo.Motivo);
             if (resultado.Exito)
             {
+                await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Facturacion, AccionesBitacora.Anular,
+                    id, resultado.Mensaje);
                 MensajeExito(resultado.Mensaje);
                 return RedirectToAction(nameof(Detalle), new { id });
             }
@@ -236,7 +248,7 @@ public class FacturaController : ControladorBase
         return View(modelo);
     }
 
-    private IActionResult ResultadoFactura(ResultadoOperacion resultado, string accionError)
+    private async Task<IActionResult> ResultadoFacturaAsync(ResultadoOperacion resultado, string accionError)
     {
         if (!resultado.Exito)
         {
@@ -244,6 +256,8 @@ public class FacturaController : ControladorBase
             return RedirectToAction(accionError);
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Facturacion, AccionesBitacora.Crear,
+            resultado.IdGenerado, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id = resultado.IdGenerado });
     }

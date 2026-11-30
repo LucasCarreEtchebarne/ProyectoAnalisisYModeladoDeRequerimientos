@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.TareasHousekeeping;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.ViewModels.Comun;
 using SistemaHotelColibri.ViewModels.TareasHousekeeping;
 
@@ -21,6 +22,7 @@ public class HousekeepingController : ControladorBase
     private readonly ICancelarTareaBL _cancelarBL;
     private readonly IObtenerPersonalHousekeepingBL _obtenerPersonalBL;
     private readonly IObtenerHabitacionesTareaBL _obtenerHabitacionesBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public HousekeepingController(
         IAgregarTareaBL agregarBL,
@@ -30,8 +32,10 @@ public class HousekeepingController : ControladorBase
         ICambiarEstadoTareaBL cambiarEstadoBL,
         ICancelarTareaBL cancelarBL,
         IObtenerPersonalHousekeepingBL obtenerPersonalBL,
-        IObtenerHabitacionesTareaBL obtenerHabitacionesBL)
+        IObtenerHabitacionesTareaBL obtenerHabitacionesBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _agregarBL = agregarBL;
         _obtenerBL = obtenerBL;
         _obtenerPorIdBL = obtenerPorIdBL;
@@ -100,6 +104,8 @@ public class HousekeepingController : ControladorBase
             return View(modelo);
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Housekeeping, AccionesBitacora.Crear,
+            resultado.IdGenerado, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
@@ -143,6 +149,8 @@ public class HousekeepingController : ControladorBase
             return View(modelo);
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Housekeeping, AccionesBitacora.Editar,
+            id, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }
@@ -151,7 +159,8 @@ public class HousekeepingController : ControladorBase
     [HttpPost]
     public async Task<IActionResult> CambiarEstado(int id, string nuevoEstado, string? volverA)
     {
-        MostrarResultado(await _cambiarEstadoBL.CambiarEstadoAsync(id, nuevoEstado));
+        await MostrarResultadoAsync(await _cambiarEstadoBL.CambiarEstadoAsync(id, nuevoEstado), _bitacoraBL,
+            ModulosBitacora.Housekeeping, AccionesBitacora.CambiarEstado, id);
 
         return volverA == nameof(Detalle)
             ? RedirectToAction(nameof(Detalle), new { id })
@@ -181,7 +190,8 @@ public class HousekeepingController : ControladorBase
     public async Task<IActionResult> Cancelar(int id, string? motivo)
     {
         var resultado = await _cancelarBL.CancelarAsync(id, motivo);
-        MostrarResultado(resultado);
+        await MostrarResultadoAsync(resultado, _bitacoraBL,
+            ModulosBitacora.Housekeeping, AccionesBitacora.Cancelar, id);
 
         return resultado.Exito
             ? RedirectToAction(nameof(Detalle), new { id })

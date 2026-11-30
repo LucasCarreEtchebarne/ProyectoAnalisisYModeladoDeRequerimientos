@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Habitaciones;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Reservas;
 using SistemaHotelColibri.Abstract.Modelos.Habitaciones;
 using SistemaHotelColibri.Abstract.Modelos.Reservas;
@@ -19,6 +20,7 @@ public class HabitacionController : ControladorBase
     private readonly IEditarHabitacionBL _editarBL;
     private readonly IEliminarHabitacionBL _eliminarBL;
     private readonly IObtenerOcupacionHabitacionBL _ocupacionBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public HabitacionController(
         IAgregarHabitacionBL agregarBL,
@@ -26,8 +28,10 @@ public class HabitacionController : ControladorBase
         IObtenerHabitacionPorIdBL obtenerPorIdBL,
         IEditarHabitacionBL editarBL,
         IEliminarHabitacionBL eliminarBL,
-        IObtenerOcupacionHabitacionBL ocupacionBL)
+        IObtenerOcupacionHabitacionBL ocupacionBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _ocupacionBL = ocupacionBL;
         _agregarBL = agregarBL;
         _obtenerBL = obtenerBL;
@@ -109,6 +113,7 @@ public class HabitacionController : ControladorBase
         return View(habitacion);
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     public IActionResult Crear()
     {
         ViewBag.TiposHabitacion = Catalogos.TiposHabitacion;
@@ -117,6 +122,7 @@ public class HabitacionController : ControladorBase
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Crear(HabitacionFormViewModel modelo)
     {
         if (!ModelState.IsValid)
@@ -135,10 +141,13 @@ public class HabitacionController : ControladorBase
             return View(modelo);
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Habitaciones, AccionesBitacora.Crear,
+            resultado.IdGenerado, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Editar(int id)
     {
         var habitacion = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
@@ -154,6 +163,7 @@ public class HabitacionController : ControladorBase
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Editar(int id, HabitacionFormViewModel modelo)
     {
         modelo.IdHabitacion = id;
@@ -174,14 +184,18 @@ public class HabitacionController : ControladorBase
             return View(modelo);
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Habitaciones, AccionesBitacora.Editar,
+            id, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Eliminar(int id)
     {
-        MostrarResultado(await _eliminarBL.EliminarAsync(id));
+        await MostrarResultadoAsync(await _eliminarBL.EliminarAsync(id), _bitacoraBL,
+            ModulosBitacora.Habitaciones, AccionesBitacora.Inactivar, id);
         return RedirectToAction(nameof(Index));
     }
 }

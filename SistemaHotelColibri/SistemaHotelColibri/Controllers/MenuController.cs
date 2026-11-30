@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Menus;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.ViewModels.Comun;
 using SistemaHotelColibri.ViewModels.Menus;
 
@@ -15,14 +16,26 @@ public class MenuController : ControladorBase
     private readonly IObtenerMenuPorIdBL _obtenerPorIdBL;
     private readonly IEditarMenuBL _editarBL;
     private readonly IEliminarMenuBL _eliminarBL;
+    private readonly IObtenerRecetaBL _obtenerRecetaBL;
+    private readonly IObtenerOpcionesRecetaBL _opcionesRecetaBL;
+    private readonly IGuardarRecetaBL _guardarRecetaBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public MenuController(
         IAgregarMenuBL agregarBL,
         IObtenerMenuBL obtenerBL,
         IObtenerMenuPorIdBL obtenerPorIdBL,
         IEditarMenuBL editarBL,
-        IEliminarMenuBL eliminarBL)
+        IEliminarMenuBL eliminarBL,
+        IObtenerRecetaBL obtenerRecetaBL,
+        IObtenerOpcionesRecetaBL opcionesRecetaBL,
+        IGuardarRecetaBL guardarRecetaBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
+        _obtenerRecetaBL = obtenerRecetaBL;
+        _opcionesRecetaBL = opcionesRecetaBL;
+        _guardarRecetaBL = guardarRecetaBL;
         _agregarBL = agregarBL;
         _obtenerBL = obtenerBL;
         _obtenerPorIdBL = obtenerPorIdBL;
@@ -37,6 +50,46 @@ public class MenuController : ControladorBase
     }
 
     private bool EsAdministrador => User.IsInRole(Roles.Administrador);
+
+    [Authorize(Roles = Roles.Administrador)]
+    public async Task<IActionResult> Receta(int? id)
+    {
+        var modelo = new RecetaFormViewModel { IdProductoMenu = id ?? 0 };
+        if (id.HasValue)
+        {
+            var receta = await _obtenerRecetaBL.ObtenerAsync(id.Value);
+            modelo.Ingredientes = receta.Ingredientes
+                .Select(i => new IngredienteFormViewModel { IdProducto = i.IdProducto, CantidadUtilizada = i.CantidadUtilizada })
+                .ToList();
+        }
+
+        await CargarRecetaAsync();
+        return View(modelo);
+    }
+
+    [HttpPost]
+    [Authorize(Roles = Roles.Administrador)]
+    public async Task<IActionResult> Receta(RecetaFormViewModel modelo)
+    {
+        var resultado = await _guardarRecetaBL.GuardarAsync(modelo.ADto());
+        if (resultado.Exito)
+        {
+            await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Menu, AccionesBitacora.Editar,
+                modelo.IdProductoMenu, resultado.Mensaje);
+            MensajeExito(resultado.Mensaje);
+            return RedirectToAction(nameof(Detalle), new { id = modelo.IdProductoMenu });
+        }
+
+        ModelState.AddModelError(string.Empty, resultado.Mensaje);
+        await CargarRecetaAsync();
+        return View(modelo);
+    }
+
+    private async Task CargarRecetaAsync()
+    {
+        ViewBag.Platos = await _opcionesRecetaBL.ObtenerPlatosAsync();
+        ViewBag.Ingredientes = await _opcionesRecetaBL.ObtenerIngredientesAsync();
+    }
 
     public async Task<IActionResult> Index(string? busqueda, string? estado, string? categoria, int pagina = 1)
     {
@@ -115,6 +168,8 @@ public class MenuController : ControladorBase
             return View(modelo);
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Menu, AccionesBitacora.Crear,
+            resultado.IdGenerado, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
@@ -153,6 +208,8 @@ public class MenuController : ControladorBase
             return View(modelo);
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Menu, AccionesBitacora.Editar,
+            id, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }
@@ -161,7 +218,8 @@ public class MenuController : ControladorBase
     [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Eliminar(int id)
     {
-        MostrarResultado(await _eliminarBL.EliminarAsync(id));
+        await MostrarResultadoAsync(await _eliminarBL.EliminarAsync(id), _bitacoraBL,
+            ModulosBitacora.Menu, AccionesBitacora.Inactivar, id);
         return RedirectToAction(nameof(Index));
     }
 }
