@@ -138,7 +138,8 @@ public class ReservaController : ControladorBase
 
             if (clienteListo)
             {
-                var resultado = await _agregarBL.AgregarAsync(modelo.ADto());
+                var nueva = modelo.ADto();
+                                var resultado = await _agregarBL.AgregarAsync(nueva);
 
                 // Si dijeron que no se guarde, el cliente se oculta de Clientes (salga bien o no la reserva).
                 if (modelo.ClienteNuevo)
@@ -151,8 +152,15 @@ public class ReservaController : ControladorBase
                     var mensajeCliente = !modelo.ClienteNuevo ? string.Empty
                         : modelo.GuardarCliente ? " El cliente quedó guardado en Clientes."
                         : " El cliente no se guardó en Clientes.";
+                    var detalle = UnirCambios(
+                        Dato("Entrada", nueva.FechaEntrada),
+                        Dato("Salida", nueva.FechaSalida),
+                        Dato("Huéspedes", nueva.CantidadHuespedes),
+                        Dato("Precio por noche", nueva.PrecioNoche),
+                        Dato("Placa", nueva.PlacaVehiculo),
+                        Dato("Observaciones", nueva.Observaciones));
                     await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Reservas, AccionesBitacora.Crear,
-                        resultado.IdGenerado, resultado.Mensaje);
+                        resultado.IdGenerado, resultado.Mensaje, detalle);
                     MensajeExito(resultado.Mensaje + mensajeCliente);
                     return RedirectToAction(nameof(Index));
                 }
@@ -185,11 +193,22 @@ public class ReservaController : ControladorBase
 
         if (ModelState.IsValid)
         {
-            var resultado = await _editarBL.EditarAsync(modelo.ADto());
+            var anterior = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
+            var nuevo = modelo.ADto();
+            var resultado = await _editarBL.EditarAsync(nuevo);
             if (resultado.Exito)
             {
+                var detalle = anterior == null ? null : UnirCambios(
+                    Cambio("Cliente", anterior.NombreCliente, modelo.IdCliente == anterior.IdCliente ? anterior.NombreCliente : $"cliente {nuevo.IdCliente}"),
+                    Cambio("Habitación", anterior.IdHabitacion, nuevo.IdHabitacion),
+                    Cambio("Entrada", anterior.FechaEntrada, nuevo.FechaEntrada),
+                    Cambio("Salida", anterior.FechaSalida, nuevo.FechaSalida),
+                    Cambio("Huéspedes", anterior.CantidadHuespedes, nuevo.CantidadHuespedes),
+                    Cambio("Estado", anterior.EstadoReserva, nuevo.EstadoReserva),
+                    Cambio("Placa", anterior.PlacaVehiculo, nuevo.PlacaVehiculo),
+                    Cambio("Observaciones", anterior.Observaciones, nuevo.Observaciones));
                 await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Reservas, AccionesBitacora.Editar,
-                    id, resultado.Mensaje);
+                    id, resultado.Mensaje, detalle);
                 MensajeExito(resultado.Mensaje);
                 return RedirectToAction(nameof(Detalle), new { id });
             }

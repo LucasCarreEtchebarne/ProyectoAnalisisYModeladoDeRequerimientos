@@ -123,7 +123,8 @@ public class UsuarioController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _agregarBL.AgregarAsync(modelo.ADto(), modelo.Contrasena!);
+        var nuevo = modelo.ADto();
+        var resultado = await _agregarBL.AgregarAsync(nuevo, modelo.Contrasena!);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
@@ -131,8 +132,14 @@ public class UsuarioController : ControladorBase
             return View(modelo);
         }
 
+        var detalle = UnirCambios(
+            Dato("Nombre completo", nuevo.NombreCompleto),
+            Dato("Usuario", nuevo.NombreUsuario),
+            Dato("Correo", nuevo.CorreoElectronico),
+            Dato("Rol", nuevo.Rol),
+            Dato("Estado", nuevo.Estado));
         await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Usuarios, AccionesBitacora.Crear,
-            resultado.IdGenerado, resultado.Mensaje);
+            resultado.IdGenerado, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
@@ -171,7 +178,9 @@ public class UsuarioController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _editarBL.EditarAsync(modelo.ADto(), IdUsuarioActual);
+        var anterior = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
+        var nuevo = modelo.ADto();
+        var resultado = await _editarBL.EditarAsync(nuevo, IdUsuarioActual);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
@@ -180,8 +189,14 @@ public class UsuarioController : ControladorBase
             return View(modelo);
         }
 
+        var detalle = anterior == null ? null : UnirCambios(
+            Cambio("Nombre completo", anterior.NombreCompleto, nuevo.NombreCompleto),
+            Cambio("Usuario", anterior.NombreUsuario, nuevo.NombreUsuario),
+            Cambio("Correo", anterior.CorreoElectronico, nuevo.CorreoElectronico),
+            Cambio("Rol", anterior.Rol, nuevo.Rol),
+            Cambio("Estado", anterior.Estado, nuevo.Estado));
         await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Usuarios, AccionesBitacora.Editar,
-            id, resultado.Mensaje);
+            id, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }

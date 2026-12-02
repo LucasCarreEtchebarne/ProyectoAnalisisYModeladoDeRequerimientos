@@ -20,6 +20,8 @@ public class FacturaController : ControladorBase
     private readonly IObtenerPedidoFacturableBL _pedidosFacturablesBL;
     private readonly IRegistrarFacturaHospedajeBL _facturaHospedajeBL;
     private readonly IRegistrarFacturaRestauranteBL _facturaRestauranteBL;
+    private readonly IObtenerEventoFacturableBL _eventosFacturablesBL;
+    private readonly IRegistrarFacturaEventoBL _facturaEventoBL;
     private readonly IRegistrarFacturaConsolidadaBL _facturaConsolidadaBL;
     private readonly IAnularFacturaBL _anularBL;
     private readonly IRegistrarPagoBL _registrarPagoBL;
@@ -32,6 +34,8 @@ public class FacturaController : ControladorBase
         IObtenerPedidoFacturableBL pedidosFacturablesBL,
         IRegistrarFacturaHospedajeBL facturaHospedajeBL,
         IRegistrarFacturaRestauranteBL facturaRestauranteBL,
+        IObtenerEventoFacturableBL eventosFacturablesBL,
+        IRegistrarFacturaEventoBL facturaEventoBL,
         IRegistrarFacturaConsolidadaBL facturaConsolidadaBL,
         IAnularFacturaBL anularBL,
         IRegistrarPagoBL registrarPagoBL,
@@ -44,6 +48,8 @@ public class FacturaController : ControladorBase
         _pedidosFacturablesBL = pedidosFacturablesBL;
         _facturaHospedajeBL = facturaHospedajeBL;
         _facturaRestauranteBL = facturaRestauranteBL;
+        _eventosFacturablesBL = eventosFacturablesBL;
+        _facturaEventoBL = facturaEventoBL;
         _facturaConsolidadaBL = facturaConsolidadaBL;
         _anularBL = anularBL;
         _registrarPagoBL = registrarPagoBL;
@@ -124,6 +130,19 @@ public class FacturaController : ControladorBase
     {
         var resultado = await _facturaRestauranteBL.RegistrarAsync(idPedido, IdUsuarioActual);
         return await ResultadoFacturaAsync(resultado, nameof(Restaurante));
+    }
+
+    public async Task<IActionResult> Evento(string? busqueda)
+    {
+        ViewBag.Busqueda = busqueda;
+        return View(await _eventosFacturablesBL.ListarAsync(busqueda));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Evento(int idEvento)
+    {
+        var resultado = await _facturaEventoBL.RegistrarAsync(idEvento, IdUsuarioActual);
+        return await ResultadoFacturaAsync(resultado, nameof(Evento));
     }
 
     public async Task<IActionResult> Consolidada(string? busqueda, int? idReserva)

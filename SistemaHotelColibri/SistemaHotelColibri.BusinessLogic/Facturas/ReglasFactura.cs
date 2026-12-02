@@ -50,6 +50,35 @@ internal static class ReglasFactura
         return pedido.Lineas.Count == 0 || pedido.Total <= 0 ? Mensajes.PedidoSinProductos : null;
     }
 
+    public static string? ValidarEvento(EventoFacturableDto? evento)
+    {
+        if (evento == null)
+        {
+            return Mensajes.NoEncontrado;
+        }
+
+        if (evento.EstadoEvento == Estados.Evento.Cancelado)
+        {
+            return Mensajes.EventoNoFacturable;
+        }
+
+        if (evento.YaFacturado)
+        {
+            return Mensajes.EventoYaFacturado;
+        }
+
+        return evento.MontoAcordado <= 0 ? Mensajes.EventoMontoCero : null;
+    }
+
+    public static DetalleFacturaDto DetalleEvento(EventoFacturableDto evento) => new()
+    {
+        TipoConcepto = Facturacion.Concepto.Evento,
+        IdEvento = evento.IdEvento,
+        Descripcion = $"Evento {evento.NombreEvento} - {evento.NombreEspacio} ({Formato.Fecha(evento.FechaEvento)})",
+        Cantidad = 1,
+        PrecioUnitario = evento.MontoEvento
+    };
+
     public static DetalleFacturaDto DetalleHospedaje(ReservaFacturableDto reserva) => new()
     {
         TipoConcepto = Facturacion.Concepto.Hospedaje,

@@ -132,7 +132,8 @@ public class HabitacionController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _agregarBL.AgregarAsync(modelo.ADto());
+        var nuevo = modelo.ADto();
+        var resultado = await _agregarBL.AgregarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
@@ -141,8 +142,23 @@ public class HabitacionController : ControladorBase
             return View(modelo);
         }
 
+        var detalle = UnirCambios(
+            Dato("Número", nuevo.NumeroHabitacion),
+            Dato("Tipo", nuevo.TipoHabitacion),
+            Dato("Capacidad", nuevo.Capacidad),
+            Dato("Precio", nuevo.Precio),
+            Dato("Estado", nuevo.EstadoHabitacion),
+            Dato("Piso", nuevo.Piso),
+            Dato("Camas", nuevo.CantidadCamas),
+            Dato("Tipo de cama", nuevo.TipoCama),
+            Dato("Baño privado", nuevo.BanoPrivado),
+            Dato("Vista", nuevo.Vista),
+            Dato("Aire acondicionado", nuevo.AireAcondicionado),
+            Dato("Televisión", nuevo.Television),
+            Dato("Wifi", nuevo.Wifi),
+            Dato("Descripción", nuevo.Descripcion));
         await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Habitaciones, AccionesBitacora.Crear,
-            resultado.IdGenerado, resultado.Mensaje);
+            resultado.IdGenerado, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
@@ -175,7 +191,9 @@ public class HabitacionController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _editarBL.EditarAsync(modelo.ADto());
+        var anterior = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
+        var nuevo = modelo.ADto();
+        var resultado = await _editarBL.EditarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
@@ -184,8 +202,23 @@ public class HabitacionController : ControladorBase
             return View(modelo);
         }
 
+        var detalle = anterior == null ? null : UnirCambios(
+            Cambio("Número", anterior.NumeroHabitacion, nuevo.NumeroHabitacion),
+            Cambio("Tipo", anterior.TipoHabitacion, nuevo.TipoHabitacion),
+            Cambio("Capacidad", anterior.Capacidad, nuevo.Capacidad),
+            Cambio("Precio", anterior.Precio, nuevo.Precio),
+            Cambio("Estado", anterior.EstadoHabitacion, nuevo.EstadoHabitacion),
+            Cambio("Piso", anterior.Piso, nuevo.Piso),
+            Cambio("Camas", anterior.CantidadCamas, nuevo.CantidadCamas),
+            Cambio("Tipo de cama", anterior.TipoCama, nuevo.TipoCama),
+            Cambio("Baño privado", anterior.BanoPrivado, nuevo.BanoPrivado),
+            Cambio("Vista", anterior.Vista, nuevo.Vista),
+            Cambio("Aire acondicionado", anterior.AireAcondicionado, nuevo.AireAcondicionado),
+            Cambio("Televisión", anterior.Television, nuevo.Television),
+            Cambio("Wifi", anterior.Wifi, nuevo.Wifi),
+            Cambio("Descripción", anterior.Descripcion, nuevo.Descripcion));
         await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Habitaciones, AccionesBitacora.Editar,
-            id, resultado.Mensaje);
+            id, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }

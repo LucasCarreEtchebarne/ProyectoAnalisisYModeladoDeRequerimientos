@@ -71,11 +71,34 @@ public class MenuController : ControladorBase
     [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Receta(RecetaFormViewModel modelo)
     {
+        var anterior = modelo.IdProductoMenu > 0 ? await _obtenerRecetaBL.ObtenerAsync(modelo.IdProductoMenu) : null;
         var resultado = await _guardarRecetaBL.GuardarAsync(modelo.ADto());
         if (resultado.Exito)
         {
-            await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Menu, AccionesBitacora.Editar,
-                modelo.IdProductoMenu, resultado.Mensaje);
+            var nueva = await _obtenerRecetaBL.ObtenerAsync(modelo.IdProductoMenu);
+            var anteriores = anterior?.Ingredientes ?? [];
+            var lineas = new List<string?>();
+            foreach (var i in nueva.Ingredientes)
+            {
+                var previo = anteriores.FirstOrDefault(a => a.IdProducto == i.IdProducto);
+                lineas.Add(previo == null
+                    ? $"Ingrediente agregado: {i.NombreProducto} {Formato.Cantidad(i.CantidadUtilizada)} {i.UnidadMedida}"
+                    : Cambio($"Cantidad de {i.NombreProducto} ({i.UnidadMedida})",
+                        Formato.Cantidad(previo.CantidadUtilizada), Formato.Cantidad(i.CantidadUtilizada)));
+            }
+            foreach (var a in anteriores.Where(a => nueva.Ingredientes.All(i => i.IdProducto != a.IdProducto)))
+            {
+                lineas.Add($"Ingrediente quitado: {a.NombreProducto}");
+            }
+
+            var accion = anteriores.Count == 0 ? AccionesBitacora.Crear : AccionesBitacora.Editar;
+            var plato = await _obtenerPorIdBL.ObtenerPorIdAsync(modelo.IdProductoMenu);
+            var nombrePlato = plato?.NombreProducto ?? $"#{modelo.IdProductoMenu}";
+            var descripcion = anteriores.Count == 0
+                ? $"La receta de «{nombrePlato}» se creó correctamente."
+                : $"La receta de «{nombrePlato}» se modificó correctamente.";
+            await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Menu, accion,
+                modelo.IdProductoMenu, descripcion, UnirCambios(lineas.ToArray()));
             MensajeExito(resultado.Mensaje);
             return RedirectToAction(nameof(Detalle), new { id = modelo.IdProductoMenu });
         }
@@ -160,7 +183,8 @@ public class MenuController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _agregarBL.AgregarAsync(modelo.ADto());
+        var nuevo = modelo.ADto();
+        var resultado = await _agregarBL.AgregarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
@@ -168,8 +192,14 @@ public class MenuController : ControladorBase
             return View(modelo);
         }
 
+        var detalle = UnirCambios(
+            Dato("Nombre", nuevo.NombreProducto),
+            Dato("Categoría", nuevo.CategoriaMenu),
+            Dato("Precio", nuevo.Precio),
+            Dato("Estado", nuevo.EstadoProductoMenu),
+            Dato("Descripción", nuevo.Descripcion));
         await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Menu, AccionesBitacora.Crear,
-            resultado.IdGenerado, resultado.Mensaje);
+            resultado.IdGenerado, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
@@ -200,7 +230,9 @@ public class MenuController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _editarBL.EditarAsync(modelo.ADto());
+        var anterior = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
+        var nuevo = modelo.ADto();
+        var resultado = await _editarBL.EditarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
@@ -208,8 +240,14 @@ public class MenuController : ControladorBase
             return View(modelo);
         }
 
+        var detalle = anterior == null ? null : UnirCambios(
+            Cambio("Nombre", anterior.NombreProducto, nuevo.NombreProducto),
+            Cambio("Categoría", anterior.CategoriaMenu, nuevo.CategoriaMenu),
+            Cambio("Precio", anterior.Precio, nuevo.Precio),
+            Cambio("Estado", anterior.EstadoProductoMenu, nuevo.EstadoProductoMenu),
+            Cambio("Descripción", anterior.Descripcion, nuevo.Descripcion));
         await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Menu, AccionesBitacora.Editar,
-            id, resultado.Mensaje);
+            id, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }

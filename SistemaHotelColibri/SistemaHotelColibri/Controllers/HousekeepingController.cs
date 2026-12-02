@@ -141,7 +141,9 @@ public class HousekeepingController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _editarBL.EditarAsync(modelo.ADto());
+        var anterior = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
+        var nuevo = modelo.ADto();
+        var resultado = await _editarBL.EditarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
@@ -149,8 +151,14 @@ public class HousekeepingController : ControladorBase
             return View(modelo);
         }
 
+        var detalle = anterior == null ? null : UnirCambios(
+            Cambio("Tipo de tarea", anterior.TipoTarea, nuevo.TipoTarea),
+            Cambio("Habitación", anterior.IdHabitacion, nuevo.IdHabitacion),
+            Cambio("Responsable", anterior.IdUsuario, nuevo.IdUsuario),
+            Cambio("Fecha límite", anterior.FechaLimite, nuevo.FechaLimite),
+            Cambio("Observaciones", anterior.Observaciones, nuevo.Observaciones));
         await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Housekeeping, AccionesBitacora.Editar,
-            id, resultado.Mensaje);
+            id, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }
@@ -203,15 +211,7 @@ public class HousekeepingController : ControladorBase
         var habitaciones = await _obtenerHabitacionesBL.ObtenerAsync();
         var personal = await _obtenerPersonalBL.ObtenerAsync();
 
-        var opcionesHabitacion = habitaciones
-            .Select(h => new SelectListItem
-            {
-                Value = h.IdHabitacion.ToString(),
-                Text = h.NumeroHabitacion + " · " + h.TipoHabitacion + " (" + h.EstadoHabitacion + ")"
-            })
-            .ToList();
-
-        ViewBag.Habitaciones = new SelectList(opcionesHabitacion, "Value", "Text");
+        ViewBag.Habitaciones = habitaciones.ToList();
         ViewBag.Personal = new SelectList(personal, "IdUsuario", "NombreCompleto");
         ViewBag.TiposTarea = Catalogos.TiposTareaHousekeeping;
     }

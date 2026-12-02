@@ -17,9 +17,15 @@ public class RegistrarBitacoraBL : IRegistrarBitacoraBL
         _registrarDA = registrarDA;
     }
 
-    public Task RegistrarAsync(int idUsuario, string modulo, string accion, int? idRegistro = null, string? descripcion = null)
+    public Task RegistrarAsync(int idUsuario, string modulo, string accion,
+        int? idRegistro = null, string? descripcion = null, string? detalleCambios = null)
     {
         var descripcionNormalizada = string.IsNullOrWhiteSpace(descripcion) ? null : descripcion.Trim();
+
+        if (!string.IsNullOrWhiteSpace(detalleCambios))
+        {
+            descripcionNormalizada = $"{descripcionNormalizada}\n{detalleCambios.Trim()}";
+        }
 
         return _registrarDA.RegistrarAsync(new BitacoraDto
         {

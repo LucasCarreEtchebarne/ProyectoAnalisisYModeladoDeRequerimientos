@@ -34,6 +34,7 @@ public class SalonController : ControladorBase
     private readonly IObtenerOcupacionHabitacionBL _ocupacionBL;
     private readonly IObtenerMenuBL _obtenerMenuBL;
     private readonly IObtenerPedidoBL _obtenerPedidoBL;
+    private readonly IObtenerPedidoPorIdBL _obtenerPedidoPorIdBL;
     private readonly ICuentaPedidoBL _cuentaBL;
     private readonly IRegistrarFacturaRestauranteBL _facturarBL;
     private readonly IRegistrarPagoBL _registrarPagoBL;
@@ -49,6 +50,7 @@ public class SalonController : ControladorBase
         IObtenerOcupacionHabitacionBL ocupacionBL,
         IObtenerMenuBL obtenerMenuBL,
         IObtenerPedidoBL obtenerPedidoBL,
+        IObtenerPedidoPorIdBL obtenerPedidoPorIdBL,
         ICuentaPedidoBL cuentaBL,
         IRegistrarFacturaRestauranteBL facturarBL,
         IRegistrarPagoBL registrarPagoBL,
@@ -64,6 +66,7 @@ public class SalonController : ControladorBase
         _ocupacionBL = ocupacionBL;
         _obtenerMenuBL = obtenerMenuBL;
         _obtenerPedidoBL = obtenerPedidoBL;
+        _obtenerPedidoPorIdBL = obtenerPedidoPorIdBL;
         _cuentaBL = cuentaBL;
         _facturarBL = facturarBL;
         _registrarPagoBL = registrarPagoBL;
@@ -221,9 +224,17 @@ public class SalonController : ControladorBase
         }
         else
         {
+            var idRegistro = cuentaNueva ? resultado.IdGenerado : idPedido;
+            var actual = idRegistro.HasValue ? await _obtenerPedidoPorIdBL.ObtenerPorIdAsync(idRegistro.Value) : null;
+            var detalle = actual == null ? null
+                : cuentaNueva ? DetallePedido(actual)
+                : UnirCambios(Dato("Producto agregado", actual.Detalles
+                        .FirstOrDefault(d => d.IdProductoMenu == idProducto)?.NombreProducto),
+                    Dato("Origen", OrigenPedido(actual)),
+                    Cambio("Total", null, TotalPedido(actual)));
             await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Pedidos,
                 cuentaNueva ? AccionesBitacora.Crear : AccionesBitacora.Editar,
-                cuentaNueva ? resultado.IdGenerado : idPedido, resultado.Mensaje);
+                idRegistro, resultado.Mensaje, detalle);
         }
 
         return RedirectToAction(nameof(Cuenta), new { tipo = destino.Tipo, id, categoria });
@@ -239,6 +250,7 @@ public class SalonController : ControladorBase
             return RedirectToAction(nameof(Index), new { vista = CuentaViewModel.VistaDe(tipo) });
         }
 
+        var anterior = await _obtenerPedidoPorIdBL.ObtenerPorIdAsync(destino.Cuenta.IdPedido);
         var resultado = await _cuentaBL.CambiarCantidadAsync(destino.Cuenta.IdPedido, idProducto, cambio);
         if (!resultado.Exito)
         {
@@ -246,8 +258,12 @@ public class SalonController : ControladorBase
         }
         else
         {
+            var actual = await _obtenerPedidoPorIdBL.ObtenerPorIdAsync(destino.Cuenta.IdPedido);
+            var detalle = anterior == null ? null
+                : actual == null ? Dato("Pedido", "sin productos, eliminado")
+                : CambiosPedido(anterior, actual);
             await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Pedidos, AccionesBitacora.Editar,
-                destino.Cuenta.IdPedido, resultado.Mensaje);
+                destino.Cuenta.IdPedido, resultado.Mensaje, detalle);
         }
 
         // Un pedido para llevar al que se le quitó todo ya no existe: se vuelve a la lista.

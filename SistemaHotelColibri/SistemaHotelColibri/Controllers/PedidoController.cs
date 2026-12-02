@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SistemaHotelColibri.Abstract.Comun;
+using SistemaHotelColibri.Abstract.Modelos.Pedidos;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Clientes;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Menus;
@@ -88,8 +89,10 @@ public class PedidoController : ControladorBase
 
             if (resultado.Exito)
             {
+                var creado = await _obtenerPedidoPorIdBL.ObtenerPorIdAsync(resultado.IdGenerado);
+                var detalle = creado == null ? null : DetallePedido(creado);
                 await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Pedidos, AccionesBitacora.Crear,
-                    resultado.IdGenerado, resultado.Mensaje);
+                    resultado.IdGenerado, resultado.Mensaje, detalle);
                 MensajeExito(resultado.Mensaje);
                 return RedirectToAction(nameof(Detalle), new { id = resultado.IdGenerado });
             }
@@ -135,12 +138,16 @@ public class PedidoController : ControladorBase
 
         if (ModelState.IsValid)
         {
+            var anterior = await _obtenerPedidoPorIdBL.ObtenerPorIdAsync(id);
             var resultado = await _editarPedidoBL.EditarAsync(modelo.ADto(IdUsuarioActual));
 
             if (resultado.Exito)
             {
+                var actual = await _obtenerPedidoPorIdBL.ObtenerPorIdAsync(id);
+                var detalle = anterior == null || actual == null ? null : CambiosPedido(anterior, actual);
+
                 await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Pedidos, AccionesBitacora.Editar,
-                    id, resultado.Mensaje);
+                    id, resultado.Mensaje, detalle);
                 MensajeExito(resultado.Mensaje);
                 return RedirectToAction(nameof(Detalle), new { id });
             }

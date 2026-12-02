@@ -21,7 +21,7 @@ public static class Mensajes
     public const string StockMinimoNegativo = "El stock mínimo no puede ser negativo.";
     public const string CategoriaInvalida = "Seleccione una categoría válida.";
 
-    public const string HabitacionRegistrada = "Se ha registrado la habitación correctamente.";
+    public const string HabitacionRegistrada = "La habitación «{0}» se registró correctamente.";
     public const string HabitacionDuplicada = "Esta habitación ya se encuentra registrada.";
     public const string HabitacionModificadaCorrectamente = "Habitación modificada correctamente.";
     public const string ErrorModificarHabitacion = "No se pudo modificar la habitación, intente nuevamente.";
@@ -29,7 +29,8 @@ public static class Mensajes
     public const string CantidadCamasInvalida = "La cantidad de camas debe ser mayor a cero.";
     public const string TipoCamaInvalido = "El tipo de cama seleccionado no es válido.";
     public const string VistaInvalida = "La vista seleccionada no es válida.";
-    public const string NoExistenHabitaciones = "No existen habitaciones registradas.";    public const string TipoHabitacionInvalido = "El tipo de habitación seleccionado no es válido.";
+    public const string NoExistenHabitaciones = "No existen habitaciones registradas.";
+    public const string TipoHabitacionInvalido = "El tipo de habitación seleccionado no es válido.";
     public const string EstadoHabitacionInvalido = "El estado de habitación seleccionado no es válido.";
     public const string CapacidadInvalida = "La capacidad debe ser mayor a cero.";
     public const string PrecioInvalido = "El precio no puede ser menor a 0.";
@@ -76,7 +77,7 @@ public static class Mensajes
     public const string RolInvalido = "Seleccione un rol válido.";
     public const string NombreUsuarioInvalido = "El nombre de usuario solo admite letras, números, punto, guion y guion bajo.";
     public const string AccionSobreUsuarioPropio = "No puede inactivar, bloquear ni cambiar el rol de su propio usuario.";
-    public const string ReservaRegistrada = "Se ha registrado la reserva correctamente.";    
+    public const string ReservaRegistrada = "La reserva de «{0}» para la habitación {1} se registró correctamente.";
     public const string ErrorRegistrarReserva = "No se pudo registrar la reserva, intente nuevamente.";
     public const string ReservaModificada = "Reserva modificada correctamente.";
     public const string ErrorModificarReserva = "No se pudo modificar la reserva, intente nuevamente.";
@@ -106,7 +107,7 @@ public static class Mensajes
     public const string NoExistenReservas = "No existen reservas registradas.";
     public const string UsuarioInactivoNoEditable = "El usuario está inactivo. Actívelo para poder modificarlo.";
 
-    public const string EventoRegistrado = "Se ha registrado el evento correctamente.";
+    public const string EventoRegistrado = "El evento «{0}» se registró correctamente.";
     public const string ErrorRegistrarEvento = "No se pudo registrar el evento, intente nuevamente.";
     public const string EventoModificado = "Evento modificado correctamente.";
     public const string ErrorModificarEvento = "No se pudo modificar el evento, intente nuevamente.";
@@ -125,7 +126,7 @@ public static class Mensajes
     public const string EstadoEventoInvalido = "El estado de evento seleccionado no es válido.";
     public const string NoExistenEventos = "No existen eventos registrados.";
 
-    public const string TareaRegistrada = "La tarea de housekeeping se registró correctamente.";
+    public const string TareaRegistrada = "La tarea «{0}» de la habitación {1} se registró correctamente.";
     public const string TareaModificada = "La tarea de housekeeping se modificó correctamente.";
     public const string TareaEstadoActualizado = "La tarea cambió al estado «{0}».";
     public const string TareaCancelada = "La tarea se canceló correctamente.";
@@ -142,7 +143,7 @@ public static class Mensajes
     public const string MotivoCancelacionObligatorio = "Debe indicar el motivo de la cancelación.";
     public const string ErrorModificarTarea = "No se pudo modificar la tarea, intente nuevamente.";
 
-    public const string MenuRegistrado = "Se ha registrado el producto correctamente.";
+    public const string MenuRegistrado = "El producto «{0}» se registró correctamente en el menú.";
     public const string MenuCamposIncompletos = "Se debe completar la información faltante.";
     public const string MenuDuplicado = "Este producto ya se encuentra registrado.";
     public const string PrecioMenuInvalido = "El precio ingresado no es válido.";
@@ -151,7 +152,7 @@ public static class Mensajes
     public const string ErrorModificarMenu = "No se pudo modificar el producto, intente nuevamente.";
     public const string NoExistenProductosMenu = "No existen productos registrados en el menú.";
 
-    public const string MesaRegistrada = "Mesa registrada correctamente.";
+    public const string MesaRegistrada = "La mesa «{0}» se registró correctamente.";
     public const string MesaDuplicada = "Esta mesa ya se encuentra registrada.";
     public const string MesaModificada = "Mesa modificada correctamente.";
     public const string MesaInactivada = "Mesa inactivada correctamente.";
@@ -169,6 +170,9 @@ public static class Mensajes
     public const string ReservaNoFacturable = "Solo se pueden facturar reservas en estado CheckIn o CheckOut.";
     public const string ReservaYaFacturada = "La reserva ya está incluida en una factura vigente.";
     public const string ReservaSinNoches = "La reserva no tiene noches para facturar.";
+    public const string EventoNoFacturable = "No se puede facturar un evento cancelado.";
+    public const string EventoYaFacturado = "El evento ya está incluido en una factura vigente.";
+    public const string EventoMontoCero = "No se puede facturar un evento con monto en cero.";
     public const string PedidoNoFacturable = "Solo se pueden facturar pedidos en estado Pendiente.";
     public const string PedidoYaFacturado = "El pedido ya está incluido en una factura vigente.";
     public const string PedidoSinProductos = "El pedido no tiene productos para facturar.";

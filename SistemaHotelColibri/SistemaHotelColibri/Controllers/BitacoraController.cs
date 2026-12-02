@@ -10,10 +10,12 @@ namespace SistemaHotelColibri.Controllers;
 public class BitacoraController : ControladorBase
 {
     private readonly IObtenerBitacoraBL _obtenerBL;
+    private readonly IObtenerBitacoraPorIdBL _obtenerPorIdBL;
 
-    public BitacoraController(IObtenerBitacoraBL obtenerBL)
+    public BitacoraController(IObtenerBitacoraBL obtenerBL, IObtenerBitacoraPorIdBL obtenerPorIdBL)
     {
         _obtenerBL = obtenerBL;
+        _obtenerPorIdBL = obtenerPorIdBL;
     }
 
     public async Task<IActionResult> Index(string? busqueda, string? modulo, int pagina = 1)
@@ -39,5 +41,17 @@ public class BitacoraController : ControladorBase
         };
 
         return View(await _obtenerBL.ObtenerAsync(filtro));
+    }
+
+    public async Task<IActionResult> Detalle(long id)
+    {
+        var registro = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
+        if (registro == null)
+        {
+            MensajeError(Mensajes.NoEncontrado);
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(registro);
     }
 }

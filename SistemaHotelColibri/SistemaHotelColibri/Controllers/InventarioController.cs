@@ -74,14 +74,17 @@ public class InventarioController : ControladorBase
         return View(await _obtenerMovimientosBL.ObtenerAsync(filtro));
     }
 
-    public async Task<IActionResult> Index(string? busqueda, string? estado, int pagina = 1)
+    public async Task<IActionResult> Index(string? busqueda, string? estado, string? categoria, int pagina = 1)
     {
         var estadoSeleccionado = estado ?? Estados.ProductoInventario.Activo;
+        var categoriaSeleccionada = categoria ?? FiltroListado.TodosLosEstados;
+        var categorias = await _obtenerCategoriasBL.ObtenerAsync(Estados.CategoriaInventario.Activo);
 
         var filtro = new FiltroListado
         {
             Busqueda = busqueda,
             Estado = estadoSeleccionado == FiltroListado.TodosLosEstados ? null : estadoSeleccionado,
+            Categoria = categoriaSeleccionada == FiltroListado.TodosLosEstados ? null : categoriaSeleccionada,
             Pagina = pagina
         };
 
@@ -92,8 +95,10 @@ public class InventarioController : ControladorBase
             Filtros =
             [
                 FiltroSeleccion.Crear("estado", "Estado",
-                    Estados.ProductoInventario.Todos.Append(FiltroListado.TodosLosEstados), estadoSeleccionado)
-            ]
+                    Estados.ProductoInventario.Todos.Append(FiltroListado.TodosLosEstados), estadoSeleccionado),
+                                                FiltroSeleccion.Crear("categoria", "Categoría",
+                                                    categorias.Select(c => c.NombreCategoria).Distinct().OrderBy(n => n).Append(FiltroListado.TodosLosEstados), categoriaSeleccionada)
+                                            ]
         };
         async Task<int> Contar(string estadoContar) =>
             (await _obtenerBL.ObtenerAsync(new FiltroListado { Estado = estadoContar, TamanoPagina = 1 })).TotalRegistros;
@@ -143,7 +148,8 @@ public class InventarioController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _agregarBL.AgregarAsync(modelo.ADto());
+        var nuevo = modelo.ADto();
+        var resultado = await _agregarBL.AgregarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
@@ -151,8 +157,16 @@ public class InventarioController : ControladorBase
             return View(modelo);
         }
 
+        var detalle = UnirCambios(
+            Dato("Nombre", nuevo.NombreProducto),
+            Dato("Unidad de medida", nuevo.UnidadMedida),
+            Dato("Stock", Formato.Cantidad(nuevo.Stock)),
+            Dato("Stock mínimo", Formato.Cantidad(nuevo.StockMinimo)),
+            Dato("Fecha de ingreso", nuevo.FechaIngreso),
+            Dato("Estado", nuevo.EstadoProducto),
+            Dato("Descripción", nuevo.Descripcion));
         await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Inventario, AccionesBitacora.Crear,
-            resultado.IdGenerado, resultado.Mensaje);
+            resultado.IdGenerado, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
@@ -181,7 +195,9 @@ public class InventarioController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _editarBL.EditarAsync(modelo.ADto());
+        var anterior = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
+        var nuevo = modelo.ADto();
+        var resultado = await _editarBL.EditarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
@@ -189,8 +205,15 @@ public class InventarioController : ControladorBase
             return View(modelo);
         }
 
+        var detalle = anterior == null ? null : UnirCambios(
+            Cambio("Nombre", anterior.NombreProducto, nuevo.NombreProducto),
+            Cambio("Unidad de medida", anterior.UnidadMedida, nuevo.UnidadMedida),
+            Cambio("Stock", Formato.Cantidad(anterior.Stock), Formato.Cantidad(nuevo.Stock)),
+            Cambio("Stock mínimo", Formato.Cantidad(anterior.StockMinimo), Formato.Cantidad(nuevo.StockMinimo)),
+            string.IsNullOrWhiteSpace(nuevo.EstadoProducto) ? null : Cambio("Estado", anterior.EstadoProducto, nuevo.EstadoProducto),
+            Cambio("Descripción", anterior.Descripcion, nuevo.Descripcion));
         await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Inventario, AccionesBitacora.Editar,
-            id, resultado.Mensaje);
+            id, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }
