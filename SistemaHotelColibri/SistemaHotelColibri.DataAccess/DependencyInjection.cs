@@ -96,6 +96,7 @@ public static class DependencyInjection
         services.AddScoped<IObtenerMovimientosInventarioDA, ObtenerMovimientosInventarioDA>();
         services.AddScoped<IRegistrarBitacoraDA, RegistrarBitacoraDA>();
         services.AddScoped<IObtenerBitacoraDA, ObtenerBitacoraDA>();
+        services.AddScoped<IObtenerBitacoraPorIdDA, ObtenerBitacoraPorIdDA>();
         services.AddScoped<IObtenerCategoriaInventarioDA, ObtenerCategoriaInventarioDA>();
 
         services.AddScoped<IAgregarMesaDA, AgregarMesaDA>();
@@ -185,6 +186,7 @@ public static class DependencyInjection
         services.AddScoped<IObtenerFacturaDA, ObtenerFacturaDA>();
         services.AddScoped<IObtenerFacturaPorIdDA, ObtenerFacturaPorIdDA>();
         services.AddScoped<IObtenerReservaFacturableDA, ObtenerReservaFacturableDA>();
+        services.AddScoped<IObtenerEventoFacturableDA, ObtenerEventoFacturableDA>();
         services.AddScoped<IObtenerPedidoFacturableDA, ObtenerPedidoFacturableDA>();
         services.AddScoped<IRegistrarFacturaDA, RegistrarFacturaDA>();
         services.AddScoped<IAnularFacturaDA, AnularFacturaDA>();

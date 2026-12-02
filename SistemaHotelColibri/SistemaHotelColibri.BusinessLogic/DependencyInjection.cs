@@ -130,6 +130,8 @@ public static class DependencyInjection
         services.AddScoped<IObtenerReservaFacturableBL, ObtenerReservaFacturableBL>();
         services.AddScoped<IObtenerPedidoFacturableBL, ObtenerPedidoFacturableBL>();
         services.AddScoped<IRegistrarFacturaHospedajeBL, RegistrarFacturaHospedajeBL>();
+        services.AddScoped<IRegistrarFacturaEventoBL, RegistrarFacturaEventoBL>();
+        services.AddScoped<IObtenerEventoFacturableBL, ObtenerEventoFacturableBL>();
         services.AddScoped<IRegistrarFacturaRestauranteBL, RegistrarFacturaRestauranteBL>();
         services.AddScoped<IRegistrarFacturaConsolidadaBL, RegistrarFacturaConsolidadaBL>();
         services.AddScoped<IAnularFacturaBL, AnularFacturaBL>();
@@ -137,6 +139,7 @@ public static class DependencyInjection
 
         services.AddScoped<IRegistrarBitacoraBL, RegistrarBitacoraBL>();
         services.AddScoped<IObtenerBitacoraBL, ObtenerBitacoraBL>();
+        services.AddScoped<IObtenerBitacoraPorIdBL, ObtenerBitacoraPorIdBL>();
 
         return services;
     }

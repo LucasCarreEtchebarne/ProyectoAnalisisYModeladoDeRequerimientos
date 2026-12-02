@@ -97,15 +97,21 @@ public class MesaController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _agregarBL.AgregarAsync(modelo.ADto());
+        var nuevo = modelo.ADto();
+        var resultado = await _agregarBL.AgregarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
             return View(modelo);
         }
 
+        var detalle = UnirCambios(
+            Dato("Número", nuevo.NumeroMesa),
+            Dato("Capacidad", nuevo.Capacidad),
+            Dato("Estado", nuevo.EstadoMesa),
+            Dato("Descripción", nuevo.Descripcion));
         await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Mesas, AccionesBitacora.Crear,
-            resultado.IdGenerado, resultado.Mensaje);
+            resultado.IdGenerado, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
@@ -134,15 +140,22 @@ public class MesaController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _editarBL.EditarAsync(modelo.ADto());
+        var anterior = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
+        var nuevo = modelo.ADto();
+        var resultado = await _editarBL.EditarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
             return View(modelo);
         }
 
+        var detalle = anterior == null ? null : UnirCambios(
+            Cambio("Número", anterior.NumeroMesa, nuevo.NumeroMesa),
+            Cambio("Capacidad", anterior.Capacidad, nuevo.Capacidad),
+            Cambio("Estado", anterior.EstadoMesa, nuevo.EstadoMesa),
+            Cambio("Descripción", anterior.Descripcion, nuevo.Descripcion));
         await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Mesas, AccionesBitacora.Editar,
-            id, resultado.Mensaje);
+            id, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }

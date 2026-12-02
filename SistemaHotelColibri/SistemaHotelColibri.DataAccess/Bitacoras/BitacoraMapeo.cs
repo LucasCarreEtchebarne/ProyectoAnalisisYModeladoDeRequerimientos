@@ -15,15 +15,21 @@ public static class BitacoraMapeo
         Descripcion = dto.Descripcion
     };
 
-    public static BitacoraDto ADto(this Bitacora entidad, string nombreUsuario) => new()
+    public static BitacoraDto ADto(this Bitacora entidad, string nombreUsuario)
     {
-        IdBitacora = entidad.IdBitacora,
-        IdUsuario = entidad.IdUsuario,
-        NombreUsuario = nombreUsuario,
-        Modulo = entidad.Modulo,
-        IdRegistro = entidad.IdRegistro,
-        AccionRealizada = entidad.AccionRealizada,
-        FechaHora = entidad.FechaHora,
-        Descripcion = entidad.Descripcion
-    };
+        var lineas = (entidad.Descripcion ?? string.Empty).Split('\n', 2, StringSplitOptions.TrimEntries);
+
+        return new BitacoraDto
+        {
+            IdBitacora = entidad.IdBitacora,
+            IdUsuario = entidad.IdUsuario,
+            NombreUsuario = nombreUsuario,
+            Modulo = entidad.Modulo,
+            IdRegistro = entidad.IdRegistro,
+            AccionRealizada = entidad.AccionRealizada,
+            FechaHora = entidad.FechaHora,
+            Descripcion = string.IsNullOrWhiteSpace(lineas[0]) ? null : lineas[0],
+            DetalleCambios = lineas.Length > 1 && !string.IsNullOrWhiteSpace(lineas[1]) ? lineas[1] : null
+        };
+    }
 }

@@ -99,11 +99,20 @@ public class EventoController : ControladorBase
     {
         if (ModelState.IsValid)
         {
-            var resultado = await _agregarBL.AgregarAsync(modelo.ADto());
+            var nuevo = modelo.ADto();
+            var resultado = await _agregarBL.AgregarAsync(nuevo);
             if (resultado.Exito)
             {
+                var detalle = UnirCambios(
+                    Dato("Nombre", nuevo.NombreEvento),
+                    Dato("Fecha", nuevo.FechaEvento),
+                    Dato("Hora de inicio", nuevo.HoraInicio),
+                    Dato("Hora de fin", nuevo.HoraFin),
+                    Dato("Participantes", nuevo.Participantes),
+                    Dato("Monto acordado", nuevo.MontoAcordado),
+                    Dato("Descripción", nuevo.Descripcion));
                 await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Eventos, AccionesBitacora.Crear,
-                    resultado.IdGenerado, resultado.Mensaje);
+                    resultado.IdGenerado, resultado.Mensaje, detalle);
                 MensajeExito(resultado.Mensaje);
                 return RedirectToAction(nameof(Index));
             }
@@ -135,11 +144,22 @@ public class EventoController : ControladorBase
 
         if (ModelState.IsValid)
         {
-            var resultado = await _editarBL.EditarAsync(modelo.ADto());
+            var anterior = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
+            var nuevo = modelo.ADto();
+            var resultado = await _editarBL.EditarAsync(nuevo);
             if (resultado.Exito)
             {
+                var detalle = anterior == null ? null : UnirCambios(
+                    Cambio("Nombre", anterior.NombreEvento, nuevo.NombreEvento),
+                    Cambio("Fecha", anterior.FechaEvento, nuevo.FechaEvento),
+                    Cambio("Hora de inicio", anterior.HoraInicio, nuevo.HoraInicio),
+                    Cambio("Hora de fin", anterior.HoraFin, nuevo.HoraFin),
+                    Cambio("Participantes", anterior.Participantes, nuevo.Participantes),
+                    Cambio("Monto acordado", anterior.MontoAcordado, nuevo.MontoAcordado),
+                    Cambio("Estado", anterior.EstadoEvento, nuevo.EstadoEvento),
+                    Cambio("Descripción", anterior.Descripcion, nuevo.Descripcion));
                 await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Eventos, AccionesBitacora.Editar,
-                    id, resultado.Mensaje);
+                    id, resultado.Mensaje, detalle);
                 MensajeExito(resultado.Mensaje);
                 return RedirectToAction(nameof(Detalle), new { id });
             }

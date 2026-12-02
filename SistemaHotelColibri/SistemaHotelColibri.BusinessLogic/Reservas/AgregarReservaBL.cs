@@ -53,7 +53,7 @@ public class AgregarReservaBL : IAgregarReservaBL
         try
         {
             var id = await _agregarDA.AgregarAsync(reserva);
-            return ResultadoOperacion.Ok(Mensajes.ReservaRegistrada, id);
+            return ResultadoOperacion.Ok(string.Format(Mensajes.ReservaRegistrada, cliente?.NombreMostrar, habitacion?.NumeroHabitacion), id);
         }
         catch (Exception)
         {

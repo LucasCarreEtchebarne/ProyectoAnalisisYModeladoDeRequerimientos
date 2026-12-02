@@ -10,4 +10,5 @@ public class BitacoraDto
     public string AccionRealizada { get; set; } = string.Empty;
     public DateTime FechaHora { get; set; }
     public string? Descripcion { get; set; }
+    public string? DetalleCambios { get; set; }
 }

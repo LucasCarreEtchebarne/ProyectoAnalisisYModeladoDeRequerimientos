@@ -1,0 +1,17 @@
+@using SistemaHotelColibri.Abstract.Modelos.Facturas
+@model List<EventoFacturableDto>
+@{
+    ViewData["Title"] = "Factura de evento";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <h1>Factura de evento</h1>
+        <p>Eventos programados o realizados que aún no se han facturado.</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Nueva"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+<partial name="_BarraBusqueda" model="@(new BarraBusquedaViewModel { Busqueda = (string?)ViewBag.Busqueda, Placeholder = "Cliente, identificación o evento" })" />
+
+<partial name="_TablaEventos" model="Model" />

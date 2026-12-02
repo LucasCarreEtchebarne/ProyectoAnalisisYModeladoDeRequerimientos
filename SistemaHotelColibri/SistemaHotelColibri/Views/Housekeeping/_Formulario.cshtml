@@ -1,7 +1,7 @@
 ﻿@using SistemaHotelColibri.ViewModels.TareasHousekeeping
 @model TareaFormViewModel
 @{
-    var habitaciones = (SelectList)ViewBag.Habitaciones;
+    var habitaciones = (List<SistemaHotelColibri.Abstract.Modelos.Habitaciones.HabitacionDto>)ViewBag.Habitaciones;
     var personal = (SelectList)ViewBag.Personal;
     var tipos = (string[])ViewBag.TiposTarea;
 }
@@ -19,8 +19,17 @@
 <div class="row g-3">
     <div class="col-12 col-md-6">
         <label asp-for="IdHabitacion" class="form-label">Habitación *</label>
-        <select asp-for="IdHabitacion" class="form-select" asp-items="habitaciones" autofocus>
+        <select asp-for="IdHabitacion" class="form-select" autofocus>
             <option value="">Seleccione una habitación</option>
+            @foreach (var estado in habitaciones.GroupBy(h => h.EstadoHabitacion))
+            {
+                <optgroup label="@estado.Key">
+                    @foreach (var habitacion in estado)
+                    {
+                        <option value="@habitacion.IdHabitacion" selected="@(habitacion.IdHabitacion == Model.IdHabitacion)">@habitacion.NumeroHabitacion · @habitacion.TipoHabitacion</option>
+                    }
+                </optgroup>
+            }
         </select>
         <span asp-validation-for="IdHabitacion" class="text-danger"></span>
     </div>
