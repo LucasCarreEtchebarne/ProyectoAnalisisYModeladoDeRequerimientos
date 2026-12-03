@@ -109,11 +109,29 @@
                     </a>
                 }
 
+                @if (TieneRol(Roles.AccesoReportes))
+                {
+                    <div class="sidebar-seccion">Reportes</div>
+                    <a class="sidebar-link @Activo("Reporte")" asp-controller="Reporte" asp-action="Index">
+                        <i class="bi bi-bar-chart-line"></i> Reportes
+                    </a>
+                }
+
+                @if (User.IsInRole(Roles.Administrador))
+                {
+                    <a class="sidebar-link @Activo("AsistenteIa")" asp-controller="AsistenteIa" asp-action="Index">
+                        <i class="bi bi-stars"></i> Asistente IA
+                    </a>
+                }
+
                 @if (User.IsInRole(Roles.Administrador))
                 {
                     <div class="sidebar-seccion">Administración</div>
                     <a class="sidebar-link @Activo("Usuario")" asp-controller="Usuario" asp-action="Index">
                         <i class="bi bi-person-gear"></i> Usuarios
+                    </a>
+                    <a class="sidebar-link @Activo("Bitacora")" asp-controller="Bitacora" asp-action="Index">
+                        <i class="bi bi-journal-text"></i> Bitácora
                     </a>
                 }
             </nav>

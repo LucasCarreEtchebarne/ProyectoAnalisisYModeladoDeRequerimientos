@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Mesas;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.ViewModels.Comun;
 using SistemaHotelColibri.ViewModels.Mesas;
 
@@ -15,14 +16,17 @@ public class MesaController : ControladorBase
     private readonly IObtenerMesaPorIdBL _obtenerPorIdBL;
     private readonly IEditarMesaBL _editarBL;
     private readonly IEliminarMesaBL _eliminarBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public MesaController(
         IAgregarMesaBL agregarBL,
         IObtenerMesaBL obtenerBL,
         IObtenerMesaPorIdBL obtenerPorIdBL,
         IEditarMesaBL editarBL,
-        IEliminarMesaBL eliminarBL)
+        IEliminarMesaBL eliminarBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _agregarBL = agregarBL;
         _obtenerBL = obtenerBL;
         _obtenerPorIdBL = obtenerPorIdBL;
@@ -93,13 +97,21 @@ public class MesaController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _agregarBL.AgregarAsync(modelo.ADto());
+        var nuevo = modelo.ADto();
+        var resultado = await _agregarBL.AgregarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
             return View(modelo);
         }
 
+        var detalle = UnirCambios(
+            Dato("Número", nuevo.NumeroMesa),
+            Dato("Capacidad", nuevo.Capacidad),
+            Dato("Estado", nuevo.EstadoMesa),
+            Dato("Descripción", nuevo.Descripcion));
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Mesas, AccionesBitacora.Crear,
+            resultado.IdGenerado, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
@@ -128,13 +140,22 @@ public class MesaController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _editarBL.EditarAsync(modelo.ADto());
+        var anterior = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
+        var nuevo = modelo.ADto();
+        var resultado = await _editarBL.EditarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
             return View(modelo);
         }
 
+        var detalle = anterior == null ? null : UnirCambios(
+            Cambio("Número", anterior.NumeroMesa, nuevo.NumeroMesa),
+            Cambio("Capacidad", anterior.Capacidad, nuevo.Capacidad),
+            Cambio("Estado", anterior.EstadoMesa, nuevo.EstadoMesa),
+            Cambio("Descripción", anterior.Descripcion, nuevo.Descripcion));
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Mesas, AccionesBitacora.Editar,
+            id, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }
@@ -142,7 +163,8 @@ public class MesaController : ControladorBase
     [HttpPost]
     public async Task<IActionResult> Eliminar(int id)
     {
-        MostrarResultado(await _eliminarBL.EliminarAsync(id));
+        await MostrarResultadoAsync(await _eliminarBL.EliminarAsync(id), _bitacoraBL,
+            ModulosBitacora.Mesas, AccionesBitacora.Inactivar, id);
         return RedirectToAction(nameof(Index));
     }
 }

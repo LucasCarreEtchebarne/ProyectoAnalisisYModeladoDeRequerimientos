@@ -1,10 +1,14 @@
-@using SistemaHotelColibri.Abstract.Modelos.Reservas
+﻿@using SistemaHotelColibri.Abstract.Modelos.Reservas
 @model ReservaDto
 @{
     ViewData["Title"] = "Detalle de reserva";
     var puedeCancelar = Model.EstadoReserva != Estados.Reserva.Cancelada
         && Model.EstadoReserva != Estados.Reserva.CheckIn
         && Model.EstadoReserva != Estados.Reserva.CheckOut;
+    var hoy = HoraCostaRica.Hoy;
+    var puedeCheckIn = (Model.EstadoReserva == Estados.Reserva.Pendiente || Model.EstadoReserva == Estados.Reserva.Confirmada)
+        && hoy >= Model.FechaEntrada && hoy < Model.FechaSalida;
+    var puedeCheckOut = Model.EstadoReserva == Estados.Reserva.CheckIn;
 }
 
 <div class="encabezado-pagina">
@@ -15,6 +19,18 @@
     <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
         <a class="btn btn-primary" asp-action="Editar" asp-route-id="@Model.IdReserva"><i class="bi bi-pencil"></i> Editar</a>
+        @if (puedeCheckIn)
+        {
+            <form asp-action="CheckIn" asp-route-id="@Model.IdReserva" method="post">
+                <button class="btn btn-success" type="submit"><i class="bi bi-box-arrow-in-right"></i> Check-in</button>
+            </form>
+        }
+        @if (puedeCheckOut)
+        {
+            <form asp-action="CheckOut" asp-route-id="@Model.IdReserva" method="post">
+                <button class="btn btn-warning" type="submit"><i class="bi bi-box-arrow-right"></i> Check-out</button>
+            </form>
+        }
         @if (puedeCancelar)
         {
             <form asp-action="Eliminar" asp-route-id="@Model.IdReserva" method="post"

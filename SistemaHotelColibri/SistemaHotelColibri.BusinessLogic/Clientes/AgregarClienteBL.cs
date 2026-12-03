@@ -25,7 +25,7 @@ public class AgregarClienteBL : IAgregarClienteBL
     {
         cliente.IdCliente = 0;
         cliente.EstadoCliente = Estados.Cliente.Activo;
-        cliente.FechaRegistro = DateTime.Now;
+        cliente.FechaRegistro = HoraCostaRica.Ahora;
 
         ReglasCliente.Normalizar(cliente);
 

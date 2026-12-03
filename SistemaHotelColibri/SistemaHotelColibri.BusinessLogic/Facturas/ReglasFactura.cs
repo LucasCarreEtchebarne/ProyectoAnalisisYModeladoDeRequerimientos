@@ -1,4 +1,4 @@
-using SistemaHotelColibri.Abstract.Comun;
+﻿using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Modelos.Facturas;
 
 namespace SistemaHotelColibri.BusinessLogic.Facturas;
@@ -22,7 +22,12 @@ internal static class ReglasFactura
             return Mensajes.ReservaYaFacturada;
         }
 
-        return reserva.CantidadNoches <= 0 ? Mensajes.ReservaSinNoches : null;
+        if (reserva.CantidadNoches <= 0)
+        {
+            return Mensajes.ReservaSinNoches;
+        }
+
+        return reserva.PrecioNoche <= 0 ? Mensajes.ReservaMontoCero : null;
     }
 
     public static string? ValidarPedido(PedidoFacturableDto? pedido)
@@ -44,6 +49,35 @@ internal static class ReglasFactura
 
         return pedido.Lineas.Count == 0 || pedido.Total <= 0 ? Mensajes.PedidoSinProductos : null;
     }
+
+    public static string? ValidarEvento(EventoFacturableDto? evento)
+    {
+        if (evento == null)
+        {
+            return Mensajes.NoEncontrado;
+        }
+
+        if (evento.EstadoEvento == Estados.Evento.Cancelado)
+        {
+            return Mensajes.EventoNoFacturable;
+        }
+
+        if (evento.YaFacturado)
+        {
+            return Mensajes.EventoYaFacturado;
+        }
+
+        return evento.MontoAcordado <= 0 ? Mensajes.EventoMontoCero : null;
+    }
+
+    public static DetalleFacturaDto DetalleEvento(EventoFacturableDto evento) => new()
+    {
+        TipoConcepto = Facturacion.Concepto.Evento,
+        IdEvento = evento.IdEvento,
+        Descripcion = $"Evento {evento.NombreEvento} - {evento.NombreEspacio} ({Formato.Fecha(evento.FechaEvento)})",
+        Cantidad = 1,
+        PrecioUnitario = evento.MontoEvento
+    };
 
     public static DetalleFacturaDto DetalleHospedaje(ReservaFacturableDto reserva) => new()
     {
@@ -75,7 +109,7 @@ internal static class ReglasFactura
             TipoFactura = tipoFactura,
             IdCliente = idCliente,
             IdUsuario = idUsuario,
-            FechaEmision = DateTime.Now,
+            FechaEmision = HoraCostaRica.Ahora,
             Subtotal = totales.Subtotal,
             MontoServicio = totales.Servicio,
             MontoIva = totales.Iva,

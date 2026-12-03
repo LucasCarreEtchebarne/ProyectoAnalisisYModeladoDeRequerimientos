@@ -1,4 +1,8 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.ConsultasIa;
+using SistemaHotelColibri.BusinessLogic.ConsultasIa;
+using Microsoft.Extensions.DependencyInjection;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
+using SistemaHotelColibri.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Clientes;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Eventos;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Habitaciones;
@@ -21,6 +25,8 @@ using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Pedidos;
 using SistemaHotelColibri.BusinessLogic.Pedidos;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Facturas;
 using SistemaHotelColibri.BusinessLogic.Facturas;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Reportes;
+using SistemaHotelColibri.BusinessLogic.Reportes;
 
 namespace SistemaHotelColibri.BusinessLogic;
 
@@ -33,12 +39,16 @@ public static class DependencyInjection
         services.AddScoped<IObtenerMenuPorIdBL, ObtenerMenuPorIdBL>();
         services.AddScoped<IEditarMenuBL, EditarMenuBL>();
         services.AddScoped<IEliminarMenuBL, EliminarMenuBL>();
+        services.AddScoped<IObtenerRecetaBL, ObtenerRecetaBL>();
+                services.AddScoped<IObtenerOpcionesRecetaBL, ObtenerOpcionesRecetaBL>();
+                services.AddScoped<IGuardarRecetaBL, GuardarRecetaBL>();
         services.AddScoped<IAgregarInventarioBL, AgregarInventarioBL>();
         services.AddScoped<IObtenerInventarioBL, ObtenerInventarioBL>();
         services.AddScoped<IObtenerInventarioPorIdBL, ObtenerInventarioPorIdBL>();
         services.AddScoped<IEditarInventarioBL, EditarInventarioBL>();
         services.AddScoped<IEliminarInventarioBL, EliminarInventarioBL>();
         services.AddScoped<IObtenerAlertasInventarioBL, ObtenerAlertasInventarioBL>();
+        services.AddScoped<IObtenerMovimientosInventarioBL, ObtenerMovimientosInventarioBL>();
         services.AddScoped<IObtenerCategoriaInventarioBL, ObtenerCategoriaInventarioBL>();
 
         services.AddScoped<IAgregarMesaBL, AgregarMesaBL>();
@@ -55,6 +65,13 @@ public static class DependencyInjection
         services.AddScoped<ICuentaPedidoBL, CuentaPedidoBL>();
         services.AddScoped<IClienteReservaBL, ClienteReservaBL>();
         services.AddScoped<IObtenerOcupacionHabitacionBL, ObtenerOcupacionHabitacionBL>();
+
+        // Reportes (REP-001 a REP-005)
+        services.AddScoped<IObtenerReporteOcupacionBL, ObtenerReporteOcupacionBL>();
+        services.AddScoped<IObtenerReporteVentasBL, ObtenerReporteVentasBL>();
+        services.AddScoped<IObtenerReporteIngresosBL, ObtenerReporteIngresosBL>();
+        services.AddScoped<IObtenerReporteInventarioBL, ObtenerReporteInventarioBL>();
+        services.AddScoped<IObtenerReporteReservasBL, ObtenerReporteReservasBL>();
 
         services.AddScoped<IAgregarHabitacionBL, AgregarHabitacionBL>();
         services.AddScoped<IObtenerHabitacionBL, ObtenerHabitacionBL>();
@@ -75,6 +92,8 @@ public static class DependencyInjection
         services.AddScoped<IObtenerReservaPorIdBL, ObtenerReservaPorIdBL>();
         services.AddScoped<IEditarReservaBL, EditarReservaBL>();
         services.AddScoped<IEliminarReservaBL, EliminarReservaBL>();
+        services.AddScoped<ICheckInReservaBL, CheckInReservaBL>();
+        services.AddScoped<ICheckOutReservaBL, CheckOutReservaBL>();
         services.AddScoped<IObtenerOpcionesReservaBL, ObtenerOpcionesReservaBL>();
 
         services.AddScoped<IAgregarEventoBL, AgregarEventoBL>();
@@ -113,10 +132,25 @@ public static class DependencyInjection
         services.AddScoped<IObtenerReservaFacturableBL, ObtenerReservaFacturableBL>();
         services.AddScoped<IObtenerPedidoFacturableBL, ObtenerPedidoFacturableBL>();
         services.AddScoped<IRegistrarFacturaHospedajeBL, RegistrarFacturaHospedajeBL>();
+        services.AddScoped<IRegistrarFacturaEventoBL, RegistrarFacturaEventoBL>();
+        services.AddScoped<IObtenerEventoFacturableBL, ObtenerEventoFacturableBL>();
         services.AddScoped<IRegistrarFacturaRestauranteBL, RegistrarFacturaRestauranteBL>();
         services.AddScoped<IRegistrarFacturaConsolidadaBL, RegistrarFacturaConsolidadaBL>();
         services.AddScoped<IAnularFacturaBL, AnularFacturaBL>();
         services.AddScoped<IRegistrarPagoBL, RegistrarPagoBL>();
+
+        services.AddScoped<IRegistrarBitacoraBL, RegistrarBitacoraBL>();
+        services.AddScoped<IObtenerBitacoraBL, ObtenerBitacoraBL>();
+        services.AddScoped<IObtenerBitacoraPorIdBL, ObtenerBitacoraPorIdBL>();
+
+        services.AddScoped<IAnalizarOcupacionIaBL, AnalizarOcupacionIaBL>();
+        services.AddScoped<IAnalizarVentasIaBL, AnalizarVentasIaBL>();
+        services.AddScoped<IObtenerRecomendacionesCompraBL, ObtenerRecomendacionesCompraBL>();
+        services.AddScoped<IAnalizarComprasIaBL, AnalizarComprasIaBL>();
+        services.AddScoped<IAnalizarFinancieroIaBL, AnalizarFinancieroIaBL>();
+        services.AddScoped<IAnalizarPromocionesIaBL, AnalizarPromocionesIaBL>();
+        services.AddScoped<IResponderConsultaIaBL, ResponderConsultaIaBL>();
+        services.AddScoped<IObtenerConsultaIaBL, ObtenerConsultaIaBL>();
 
         return services;
     }

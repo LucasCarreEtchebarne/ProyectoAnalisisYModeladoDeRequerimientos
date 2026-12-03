@@ -21,7 +21,7 @@ public static class Mensajes
     public const string StockMinimoNegativo = "El stock mínimo no puede ser negativo.";
     public const string CategoriaInvalida = "Seleccione una categoría válida.";
 
-    public const string HabitacionRegistrada = "Se ha registrado la habitación correctamente.";
+    public const string HabitacionRegistrada = "La habitación «{0}» se registró correctamente.";
     public const string HabitacionDuplicada = "Esta habitación ya se encuentra registrada.";
     public const string HabitacionModificadaCorrectamente = "Habitación modificada correctamente.";
     public const string ErrorModificarHabitacion = "No se pudo modificar la habitación, intente nuevamente.";
@@ -29,7 +29,8 @@ public static class Mensajes
     public const string CantidadCamasInvalida = "La cantidad de camas debe ser mayor a cero.";
     public const string TipoCamaInvalido = "El tipo de cama seleccionado no es válido.";
     public const string VistaInvalida = "La vista seleccionada no es válida.";
-    public const string NoExistenHabitaciones = "No existen habitaciones registradas.";    public const string TipoHabitacionInvalido = "El tipo de habitación seleccionado no es válido.";
+    public const string NoExistenHabitaciones = "No existen habitaciones registradas.";
+    public const string TipoHabitacionInvalido = "El tipo de habitación seleccionado no es válido.";
     public const string EstadoHabitacionInvalido = "El estado de habitación seleccionado no es válido.";
     public const string CapacidadInvalida = "La capacidad debe ser mayor a cero.";
     public const string PrecioInvalido = "El precio no puede ser menor a 0.";
@@ -76,7 +77,7 @@ public static class Mensajes
     public const string RolInvalido = "Seleccione un rol válido.";
     public const string NombreUsuarioInvalido = "El nombre de usuario solo admite letras, números, punto, guion y guion bajo.";
     public const string AccionSobreUsuarioPropio = "No puede inactivar, bloquear ni cambiar el rol de su propio usuario.";
-    public const string ReservaRegistrada = "Se ha registrado la reserva correctamente.";    
+    public const string ReservaRegistrada = "La reserva de «{0}» para la habitación {1} se registró correctamente.";
     public const string ErrorRegistrarReserva = "No se pudo registrar la reserva, intente nuevamente.";
     public const string ReservaModificada = "Reserva modificada correctamente.";
     public const string ErrorModificarReserva = "No se pudo modificar la reserva, intente nuevamente.";
@@ -84,6 +85,15 @@ public static class Mensajes
     public const string ErrorCancelarReserva = "No se pudo cancelar la reserva, intente nuevamente.";
     public const string ReservaYaCancelada = "La reserva ya se encuentra cancelada.";
     public const string ReservaYaEmpezo = "No se puede cancelar una reserva que ya empezó.";
+    public const string ReservaEstadoInicialInvalido = "Una reserva nueva solo puede crearse como Pendiente o Confirmada.";
+    public const string ReservaEstadoPorBoton = "El check-in y el check-out se registran con los botones de la reserva.";
+    public const string ReservaPrecioInvalido = "La habitación no tiene un precio válido. El precio por noche debe ser mayor a cero.";
+    public const string CheckInNoPermitido = "Solo se puede hacer check-in a reservas Pendientes o Confirmadas.";
+    public const string CheckInFueraDeFecha = "El check-in solo se puede registrar desde la fecha de entrada y antes de la fecha de salida.";
+    public const string CheckOutNoPermitido = "Solo se puede hacer check-out a reservas en check-in.";
+    public const string CheckInRegistrado = "Check-in registrado correctamente.";
+    public const string CheckOutRegistrado = "Check-out registrado correctamente.";
+    public const string ReservaMontoCero = "No se puede facturar una reserva con monto en cero.";
     public const string ReservaHabitacionNoDisponible = "La habitación no se encuentra disponible para las fechas seleccionadas.";
     public const string ReservaCamposIncompletos = "Se debe completar la información faltante.";
     public const string ClienteNoRegistrado = "El cliente no se encuentra registrado.";
@@ -97,7 +107,7 @@ public static class Mensajes
     public const string NoExistenReservas = "No existen reservas registradas.";
     public const string UsuarioInactivoNoEditable = "El usuario está inactivo. Actívelo para poder modificarlo.";
 
-    public const string EventoRegistrado = "Se ha registrado el evento correctamente.";
+    public const string EventoRegistrado = "El evento «{0}» se registró correctamente.";
     public const string ErrorRegistrarEvento = "No se pudo registrar el evento, intente nuevamente.";
     public const string EventoModificado = "Evento modificado correctamente.";
     public const string ErrorModificarEvento = "No se pudo modificar el evento, intente nuevamente.";
@@ -116,7 +126,7 @@ public static class Mensajes
     public const string EstadoEventoInvalido = "El estado de evento seleccionado no es válido.";
     public const string NoExistenEventos = "No existen eventos registrados.";
 
-    public const string TareaRegistrada = "La tarea de housekeeping se registró correctamente.";
+    public const string TareaRegistrada = "La tarea «{0}» de la habitación {1} se registró correctamente.";
     public const string TareaModificada = "La tarea de housekeeping se modificó correctamente.";
     public const string TareaEstadoActualizado = "La tarea cambió al estado «{0}».";
     public const string TareaCancelada = "La tarea se canceló correctamente.";
@@ -133,7 +143,7 @@ public static class Mensajes
     public const string MotivoCancelacionObligatorio = "Debe indicar el motivo de la cancelación.";
     public const string ErrorModificarTarea = "No se pudo modificar la tarea, intente nuevamente.";
 
-    public const string MenuRegistrado = "Se ha registrado el producto correctamente.";
+    public const string MenuRegistrado = "El producto «{0}» se registró correctamente en el menú.";
     public const string MenuCamposIncompletos = "Se debe completar la información faltante.";
     public const string MenuDuplicado = "Este producto ya se encuentra registrado.";
     public const string PrecioMenuInvalido = "El precio ingresado no es válido.";
@@ -142,7 +152,7 @@ public static class Mensajes
     public const string ErrorModificarMenu = "No se pudo modificar el producto, intente nuevamente.";
     public const string NoExistenProductosMenu = "No existen productos registrados en el menú.";
 
-    public const string MesaRegistrada = "Mesa registrada correctamente.";
+    public const string MesaRegistrada = "La mesa «{0}» se registró correctamente.";
     public const string MesaDuplicada = "Esta mesa ya se encuentra registrada.";
     public const string MesaModificada = "Mesa modificada correctamente.";
     public const string MesaInactivada = "Mesa inactivada correctamente.";
@@ -160,6 +170,9 @@ public static class Mensajes
     public const string ReservaNoFacturable = "Solo se pueden facturar reservas en estado CheckIn o CheckOut.";
     public const string ReservaYaFacturada = "La reserva ya está incluida en una factura vigente.";
     public const string ReservaSinNoches = "La reserva no tiene noches para facturar.";
+    public const string EventoNoFacturable = "No se puede facturar un evento cancelado.";
+    public const string EventoYaFacturado = "El evento ya está incluido en una factura vigente.";
+    public const string EventoMontoCero = "No se puede facturar un evento con monto en cero.";
     public const string PedidoNoFacturable = "Solo se pueden facturar pedidos en estado Pendiente.";
     public const string PedidoYaFacturado = "El pedido ya está incluido en una factura vigente.";
     public const string PedidoSinProductos = "El pedido no tiene productos para facturar.";
@@ -179,4 +192,38 @@ public static class Mensajes
     public const string PagoRegistrado = "Pago de {0} registrado.";
     public const string PagoRegistradoFacturaPagada = "Pago de {0} registrado. La factura quedó pagada.";
     public const string NoExistenFacturas = "No se encontraron facturas.";
+
+    public const string RecetaGuardada = "La receta se guardó correctamente.";
+    public const string ErrorGuardarReceta = "No se pudo guardar la receta, intente nuevamente.";
+    public const string RecetaProductoInvalido = "Seleccione un producto del menú válido.";
+    public const string RecetaSinIngredientes = "Agregue al menos un ingrediente a la receta.";
+    public const string RecetaCantidadInvalida = "Cada cantidad debe ser mayor a cero y tener máximo 3 decimales.";
+    public const string RecetaIngredienteRepetido = "Un ingrediente no puede repetirse en la misma receta.";
+    public const string RecetaIngredienteInvalido = "Alguno de los ingredientes no existe o está inactivo en el inventario.";
+    public const string StockInsuficienteIngrediente = "No hay suficiente «{0}» en el inventario: se necesitan {1} {2} y hay {3}.";
+    public const string MotivoConsumoPedido = "Consumo por pedido #{0}";
+    public const string MotivoDevolucionPedido = "Devolución por cambio o inactivación del pedido #{0}";
+
+    public const string IaNoConfigurada = "El asistente de IA no está configurado. Contacte al administrador del sistema.";
+    public const string IaNoDisponible = "El servicio de IA no está disponible en este momento, intente más tarde.";
+    public const string IaLimiteAlcanzado = "Se alcanzó el límite de consultas al asistente de IA, espere unos minutos e intente de nuevo.";
+    public const string IaConsultaRechazada = "El asistente de IA no puede responder esa consulta. Reformúlela sobre la operación del hotel.";
+    public const string IaSinRespuesta = "El asistente de IA no generó una respuesta, intente de nuevo.";
+    public const string IaSinCreditos = "La cuenta del asistente de IA no tiene créditos disponibles. Recargue los créditos en la consola de Anthropic o contacte al administrador del sistema.";
+    public const string IaError = "Ocurrió un error al consultar el asistente de IA, intente de nuevo.";
+    public const string IaAnalisisGenerado = "El análisis se generó correctamente.";
+    public const string IaSinHabitaciones = "No hay habitaciones activas para analizar con los filtros elegidos.";
+    public const string IaDescripcionOcupacion = "Análisis de ocupación del {0} al {1} (tipo: {2})";
+    public const string IaSinVentas = "No hay ventas facturadas del restaurante en este período ni en el anterior para analizar.";
+    public const string IaDescripcionVentas = "Análisis de ventas del restaurante del {0} al {1}";
+    public const string IaSinProductos = "No hay productos activos en el inventario para analizar con los filtros elegidos.";
+    public const string IaSinIngresos = "No hay facturas ni pagos en este período ni en el anterior para analizar.";
+    public const string IaDescripcionFinanciero = "Análisis financiero del {0} al {1}";
+    public const string IaPreguntaRequerida = "Escriba la pregunta para el asistente de IA.";
+    public const string IaPreguntaMuyLarga = "La pregunta no puede tener más de 500 caracteres.";
+    public const string IaConsultaRespondida = "La consulta se respondió correctamente.";
+    public const string IaDescripcionConsulta = "Consulta al asistente: {0}";
+    public const string IaSinDatosPromociones ="No hay habitaciones activas ni ventas del restaurante para analizar en este período.";
+    public const string IaDescripcionPromociones = "Sugerencias de promociones con los datos del {0} al {1}";
+    public const string IaDescripcionCompras ="Recomendaciones de compra con el consumo del {0} al {1} (área: {2})";
 }

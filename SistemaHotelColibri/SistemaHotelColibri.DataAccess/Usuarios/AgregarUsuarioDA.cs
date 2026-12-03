@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Usuarios;
 using SistemaHotelColibri.Abstract.Modelos.Usuarios;
@@ -26,7 +26,7 @@ public class AgregarUsuarioDA : IAgregarUsuarioDA
             Email = dto.CorreoElectronico,
             EmailConfirmed = true,
             Estado = Estados.Usuario.Activo,
-            FechaCreacion = DateTime.Now,
+            FechaCreacion = HoraCostaRica.Ahora,
             LockoutEnabled = true
         };
 

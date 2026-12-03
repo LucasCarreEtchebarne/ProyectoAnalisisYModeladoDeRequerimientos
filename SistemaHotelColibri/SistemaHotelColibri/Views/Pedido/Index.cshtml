@@ -1,4 +1,4 @@
-﻿@using SistemaHotelColibri.Abstract.Modelos.Pedidos
+@using SistemaHotelColibri.Abstract.Modelos.Pedidos
 @model ResultadoPaginado<PedidoDto>
 
 @{
@@ -66,7 +66,7 @@
                                 <form asp-action="Inactivar" asp-route-id="@pedido.IdPedido" method="post" class="d-inline"
                                       data-confirmar="¿Desea cancelar el pedido de @pedido.Origen del @pedido.FechaHoraPedido.ToString("dd/MM/yyyy HH:mm")?"
                                       data-confirmar-boton="Inactivar">
-                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Inactivar" aria-label="Inactivar"><i class="bi bi-slash-circle"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Inactivar" aria-label="Inactivar"><i class="bi bi-slash-circle" aria-hidden="true"></i> Inactivar</button>
                                 </form>
                             }
                         </td>

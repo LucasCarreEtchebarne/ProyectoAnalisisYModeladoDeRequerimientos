@@ -5,6 +5,15 @@ document.querySelectorAll('.alert-success.alert-dismissible').forEach(function (
     }, 5000);
 });
 
+document.querySelectorAll('form[data-procesando]').forEach(function (formulario) {
+    formulario.addEventListener('submit', function () {
+        if (window.jQuery && jQuery.fn.valid && !jQuery(formulario).valid()) return;
+        const boton = formulario.querySelector('button[type="submit"]');
+        boton.disabled = true;
+        boton.innerHTML = '<span class="spinner-border spinner-border-sm"></span> ' + formulario.dataset.procesando;
+    });
+});
+
 // Modal de confirmación para formularios con data-confirmar
 (function () {
     const modalElemento = document.getElementById('modalConfirmacion');

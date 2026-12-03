@@ -1,4 +1,4 @@
-using SistemaHotelColibri.Abstract.Comun;
+﻿using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Facturas;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Facturas;
 using SistemaHotelColibri.Abstract.Modelos.Facturas;
@@ -37,7 +37,7 @@ public class RegistrarPagoBL : IRegistrarPagoBL
         }
 
         pago.IdUsuario = idUsuario;
-        pago.FechaHoraPago = DateTime.Now;
+        pago.FechaHoraPago = HoraCostaRica.Ahora;
         pago.EstadoPago = Estados.Pago.Aprobado;
 
         var quedaPagada = factura.TotalPagado + pago.MontoPagado >= factura.MontoTotal;

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Clientes;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.ViewModels.Clientes;
 using SistemaHotelColibri.ViewModels.Comun;
 
@@ -19,6 +20,7 @@ public class ClienteController : ControladorBase
     private readonly IEliminarClienteBL _eliminarBL;
     private readonly IBuscarClienteBL _buscarBL;
     private readonly IObtenerHistorialClienteBL _historialBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public ClienteController(
         IAgregarClienteBL agregarBL,
@@ -27,8 +29,10 @@ public class ClienteController : ControladorBase
         IEditarClienteBL editarBL,
         IEliminarClienteBL eliminarBL,
         IBuscarClienteBL buscarBL,
-        IObtenerHistorialClienteBL historialBL)
+        IObtenerHistorialClienteBL historialBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _agregarBL = agregarBL;
         _obtenerBL = obtenerBL;
         _obtenerPorIdBL = obtenerPorIdBL;
@@ -100,13 +104,25 @@ public class ClienteController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _agregarBL.AgregarAsync(modelo.ADto());
+        var nuevo = modelo.ADto();
+        var resultado = await _agregarBL.AgregarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
             return View(modelo);
         }
 
+        var detalle = UnirCambios(
+            Dato("Identificación", nuevo.Identificacion),
+            Dato("Nombre", nuevo.Nombre),
+            Dato("Primer apellido", nuevo.PrimerApellido),
+            Dato("Segundo apellido", nuevo.SegundoApellido),
+            Dato("Teléfono", nuevo.Telefono),
+            Dato("Correo", nuevo.CorreoElectronico),
+            Dato("Dirección", nuevo.Direccion),
+            Dato("Estado", nuevo.EstadoCliente));
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Clientes, AccionesBitacora.Crear,
+            resultado.IdGenerado, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
@@ -135,7 +151,9 @@ public class ClienteController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _editarBL.EditarAsync(modelo.ADto());
+        var anterior = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
+        var nuevo = modelo.ADto();
+        var resultado = await _editarBL.EditarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
@@ -143,6 +161,17 @@ public class ClienteController : ControladorBase
             return View(modelo);
         }
 
+        var detalle = anterior == null ? null : UnirCambios(
+            Cambio("Identificación", anterior.Identificacion, nuevo.Identificacion),
+            Cambio("Nombre", anterior.Nombre, nuevo.Nombre),
+            Cambio("Primer apellido", anterior.PrimerApellido, nuevo.PrimerApellido),
+            Cambio("Segundo apellido", anterior.SegundoApellido, nuevo.SegundoApellido),
+            Cambio("Teléfono", anterior.Telefono, nuevo.Telefono),
+            Cambio("Correo", anterior.CorreoElectronico, nuevo.CorreoElectronico),
+            Cambio("Dirección", anterior.Direccion, nuevo.Direccion),
+            Cambio("Estado", anterior.EstadoCliente, nuevo.EstadoCliente));
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Clientes, AccionesBitacora.Editar,
+            id, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }
@@ -150,7 +179,14 @@ public class ClienteController : ControladorBase
     [HttpPost]
     public async Task<IActionResult> Eliminar(int id)
     {
-        MostrarResultado(await _eliminarBL.EliminarAsync(id));
+        var resultado = await _eliminarBL.EliminarAsync(id);
+        if (resultado.Exito)
+        {
+            await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Clientes, AccionesBitacora.Inactivar,
+                id, resultado.Mensaje);
+        }
+
+        MostrarResultado(resultado);
         return RedirectToAction(nameof(Index));
     }
 }

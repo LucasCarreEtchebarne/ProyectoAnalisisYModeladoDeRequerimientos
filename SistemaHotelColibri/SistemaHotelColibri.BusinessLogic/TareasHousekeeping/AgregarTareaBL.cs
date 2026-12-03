@@ -22,7 +22,7 @@ public class AgregarTareaBL : IAgregarTareaBL
 
         // HSK-001: el Id lo genera la BD (IDENTITY).
         tarea.IdTarea = 0;
-        tarea.FechaAsignacion = DateTime.Now;
+        tarea.FechaAsignacion = HoraCostaRica.Ahora;
         tarea.EstadoTarea = Estados.Tarea.Pendiente;
         tarea.FechaCompletada = null;
         tarea.MotivoCancelacion = null;
@@ -36,6 +36,6 @@ public class AgregarTareaBL : IAgregarTareaBL
 
         var idGenerado = await _agregarDA.AgregarAsync(tarea);
 
-        return ResultadoOperacion.Ok(Mensajes.TareaRegistrada, idGenerado);
+        return ResultadoOperacion.Ok(string.Format(Mensajes.TareaRegistrada, tarea.TipoTarea, tarea.NumeroHabitacion), idGenerado);
     }
 }

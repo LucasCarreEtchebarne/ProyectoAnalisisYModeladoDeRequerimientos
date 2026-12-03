@@ -40,7 +40,15 @@ public class EditarPedidoBL : IEditarPedidoBL
             return ResultadoOperacion.Error(error);
         }
 
-        var editado = await _editarPedidoDA.EditarAsync(pedido);
+        bool editado;
+        try
+        {
+            editado = await _editarPedidoDA.EditarAsync(pedido);
+        }
+        catch (StockInsuficienteException ex)
+        {
+            return ResultadoOperacion.Error(ex.Message);
+        }
 
         return editado
             ? ResultadoOperacion.Ok("El pedido se actualizó correctamente.", pedido.IdPedido)

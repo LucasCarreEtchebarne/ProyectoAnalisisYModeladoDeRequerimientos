@@ -41,7 +41,7 @@ public class CancelarTareaBL : ICancelarTareaBL
             return ResultadoOperacion.Error(string.Format(Mensajes.LongitudMaxima, "motivo", LongitudMaximaMotivo));
         }
 
-        if (!await _cancelarDA.CancelarAsync(idTarea, motivoLimpio, DateTime.Now))
+        if (!await _cancelarDA.CancelarAsync(idTarea, motivoLimpio, HoraCostaRica.Ahora))
         {
             return ResultadoOperacion.Error(Mensajes.ErrorModificarTarea);
         }
