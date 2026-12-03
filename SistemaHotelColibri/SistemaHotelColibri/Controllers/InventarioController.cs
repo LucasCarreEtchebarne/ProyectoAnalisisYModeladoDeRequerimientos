@@ -133,7 +133,7 @@ public class InventarioController : ControladorBase
         return View(producto);
     }
 
-    [Authorize(Roles = Roles.EdicionInventario)]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Crear()
     {
         await CargarCatalogosAsync();
@@ -141,7 +141,7 @@ public class InventarioController : ControladorBase
     }
 
     [HttpPost]
-    [Authorize(Roles = Roles.EdicionInventario)]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Crear(InventarioFormViewModel modelo)
     {
         if (!ModelState.IsValid)
@@ -173,7 +173,7 @@ public class InventarioController : ControladorBase
         return RedirectToAction(nameof(Index));
     }
 
-    [Authorize(Roles = Roles.EdicionInventario)]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Editar(int id)
     {
         var producto = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
@@ -188,7 +188,7 @@ public class InventarioController : ControladorBase
     }
 
     [HttpPost]
-    [Authorize(Roles = Roles.EdicionInventario)]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Editar(int id, InventarioFormViewModel modelo)
     {
         modelo.IdProducto = id;
@@ -223,7 +223,7 @@ public class InventarioController : ControladorBase
     }
 
     [HttpPost]
-    [Authorize(Roles = Roles.EdicionInventario)]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Eliminar(int id)
     {
         var resultado = await _eliminarBL.EliminarAsync(id);
