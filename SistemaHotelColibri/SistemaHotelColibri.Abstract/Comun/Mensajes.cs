@@ -219,7 +219,11 @@ public static class Mensajes
     public const string IaSinProductos = "No hay productos activos en el inventario para analizar con los filtros elegidos.";
     public const string IaSinIngresos = "No hay facturas ni pagos en este período ni en el anterior para analizar.";
     public const string IaDescripcionFinanciero = "Análisis financiero del {0} al {1}";
-    public const string IaSinDatosPromociones = "No hay habitaciones activas ni ventas del restaurante para analizar en este período.";
+    public const string IaPreguntaRequerida = "Escriba la pregunta para el asistente de IA.";
+    public const string IaPreguntaMuyLarga = "La pregunta no puede tener más de 500 caracteres.";
+    public const string IaConsultaRespondida = "La consulta se respondió correctamente.";
+    public const string IaDescripcionConsulta = "Consulta al asistente: {0}";
+    public const string IaSinDatosPromociones ="No hay habitaciones activas ni ventas del restaurante para analizar en este período.";
     public const string IaDescripcionPromociones = "Sugerencias de promociones con los datos del {0} al {1}";
     public const string IaDescripcionCompras ="Recomendaciones de compra con el consumo del {0} al {1} (área: {2})";
 }

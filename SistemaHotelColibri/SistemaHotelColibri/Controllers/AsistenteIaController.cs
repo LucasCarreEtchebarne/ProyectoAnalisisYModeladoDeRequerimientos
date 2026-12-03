@@ -7,6 +7,7 @@ using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Reportes;
 using SistemaHotelColibri.Abstract.Modelos.ConsultasIa;
 using SistemaHotelColibri.Abstract.Modelos.Reportes;
 using SistemaHotelColibri.ViewModels.AsistenteIa;
+using SistemaHotelColibri.ViewModels.Comun;
 
 namespace SistemaHotelColibri.Controllers;
 
@@ -22,6 +23,8 @@ public class AsistenteIaController : ControladorBase
     private readonly IAnalizarComprasIaBL _analizarComprasBL;
     private readonly IAnalizarFinancieroIaBL _analizarFinancieroBL;
     private readonly IAnalizarPromocionesIaBL _analizarPromocionesBL;
+    private readonly IResponderConsultaIaBL _responderConsultaBL;
+    private readonly IObtenerConsultaIaBL _consultasBL;
     private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public AsistenteIaController(
@@ -34,6 +37,8 @@ public class AsistenteIaController : ControladorBase
         IAnalizarComprasIaBL analizarComprasBL,
         IAnalizarFinancieroIaBL analizarFinancieroBL,
         IAnalizarPromocionesIaBL analizarPromocionesBL,
+        IResponderConsultaIaBL responderConsultaBL,
+        IObtenerConsultaIaBL consultasBL,
         IRegistrarBitacoraBL bitacoraBL)
     {
         _ocupacionBL = ocupacionBL;
@@ -45,6 +50,8 @@ public class AsistenteIaController : ControladorBase
         _analizarComprasBL = analizarComprasBL;
         _analizarFinancieroBL = analizarFinancieroBL;
         _analizarPromocionesBL = analizarPromocionesBL;
+        _responderConsultaBL = responderConsultaBL;
+        _consultasBL = consultasBL;
         _bitacoraBL = bitacoraBL;
     }
 
@@ -145,6 +152,37 @@ public class AsistenteIaController : ControladorBase
         var resultado = await _analizarPromocionesBL.AnalizarAsync(filtro, IdUsuarioActual);
         await RegistrarResultadoAsync(resultado);
         return View(nameof(Promociones), AnalisisIaViewModel<DatosPromocionesDto>.DesdeDto(filtro, resultado, resultado.Actual, resultado.Anterior));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Consulta(DateOnly? desde, DateOnly? hasta, string? busqueda, int pagina = 1)
+    {
+        var modelo = new ConsultaIaViewModel { Filtro = FiltroUltimosDias(desde, hasta) };
+        await CargarHistorialAsync(modelo, busqueda, pagina);
+        return View(modelo);
+    }
+
+    [HttpPost]
+    [ActionName(nameof(Consulta))]
+    public async Task<IActionResult> ResponderConsulta(ConsultaIaViewModel modelo)
+    {
+        modelo.Filtro = FiltroUltimosDias(modelo.Desde, modelo.Hasta);
+        if (ModelState.IsValid)
+        {
+            var resultado = await _responderConsultaBL.ResponderAsync(modelo.Pregunta!, modelo.Filtro, IdUsuarioActual);
+            await RegistrarResultadoAsync(resultado);
+            modelo.Respuesta = resultado.Analisis;
+            modelo.FechaRespuesta = resultado.FechaRealizada;
+        }
+
+        await CargarHistorialAsync(modelo, null, 1);
+        return View(nameof(Consulta), modelo);
+    }
+
+    private async Task CargarHistorialAsync(ConsultaIaViewModel modelo, string? busqueda, int pagina)
+    {
+        modelo.Busqueda = new BarraBusquedaViewModel { Busqueda = busqueda, Placeholder = "Buscar en preguntas y respuestas..." };
+        modelo.Historial = await _consultasBL.ObtenerAsync(IdUsuarioActual, new FiltroListado { Busqueda = busqueda, Pagina = pagina });
     }
 
     private async Task RegistrarResultadoAsync(AnalisisIaDto resultado)

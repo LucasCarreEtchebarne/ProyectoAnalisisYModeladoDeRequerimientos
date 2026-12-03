@@ -7,6 +7,7 @@ document.querySelectorAll('.alert-success.alert-dismissible').forEach(function (
 
 document.querySelectorAll('form[data-procesando]').forEach(function (formulario) {
     formulario.addEventListener('submit', function () {
+        if (window.jQuery && jQuery.fn.valid && !jQuery(formulario).valid()) return;
         const boton = formulario.querySelector('button[type="submit"]');
         boton.disabled = true;
         boton.innerHTML = '<span class="spinner-border spinner-border-sm"></span> ' + formulario.dataset.procesando;

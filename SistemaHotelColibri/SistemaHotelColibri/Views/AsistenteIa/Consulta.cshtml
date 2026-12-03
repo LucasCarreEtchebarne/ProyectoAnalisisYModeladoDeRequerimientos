@@ -1,0 +1,97 @@
+@using SistemaHotelColibri.Abstract.Modelos.ConsultasIa
+@using SistemaHotelColibri.ViewModels.AsistenteIa
+@model ConsultaIaViewModel
+@{
+    ViewData["Title"] = "Consultas al asistente";
+    var ejemplos = new[]
+    {
+        "¿Qué tipo de habitación tuvo más ocupación?",
+        "¿Cuáles fueron los productos más vendidos del restaurante?",
+        "¿Cuánto queda pendiente por cobrar y con qué métodos nos pagan?",
+        "¿Qué productos del inventario hay que comprar pronto?"
+    };
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <h1>Consultas en lenguaje natural</h1>
+        <p>IA-006 · Pregunte sobre ocupación, reservas, ventas, facturación o inventario del @Formato.Fecha(Model.Filtro.Desde) al @Formato.Fecha(Model.Filtro.Hasta)</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+<form method="post" asp-action="Consulta" class="tarjeta tarjeta-cuerpo mb-3" data-procesando="Consultando…">
+    <div class="filtros-reporte mb-3">
+        <partial name="~/Views/Reporte/_RangoFechas.cshtml" model="Model.Filtro" />
+    </div>
+
+    <label class="form-label" asp-for="Pregunta"></label>
+    <textarea class="form-control" asp-for="Pregunta" rows="3" maxlength="@ConsultaLibreIaDto.LargoMaximoPregunta"
+              placeholder="Ejemplo: ¿Qué días de la semana vende más el restaurante?"></textarea>
+    <span class="text-danger small" asp-validation-for="Pregunta"></span>
+
+    <div class="d-flex flex-wrap gap-2 my-2">
+        @foreach (var ejemplo in ejemplos)
+        {
+            <button class="btn btn-sm btn-outline-secondary" type="button" data-pregunta="@ejemplo">@ejemplo</button>
+        }
+    </div>
+
+    <button class="btn btn-primary" type="submit"><i class="bi bi-stars"></i> Preguntar</button>
+</form>
+
+@if (Model.Respuesta != null)
+{
+    <section class="tarjeta mb-3">
+        <div class="tarjeta-cuerpo">
+            <h2 class="titulo-tarjeta"><i class="bi bi-chat-left-text"></i> Respuesta</h2>
+            <p class="fw-semibold mb-1">@Model.Pregunta</p>
+            <p class="texto-suave mb-3">Respondida el @Formato.FechaHora(Model.FechaRespuesta!.Value) con los datos del @Formato.Fecha(Model.Filtro.Desde) al @Formato.Fecha(Model.Filtro.Hasta)</p>
+            <partial name="_TextoAnalisis" model="Model.Respuesta" />
+        </div>
+    </section>
+}
+
+<h2 class="titulo-tarjeta mt-4"><i class="bi bi-clock-history"></i> Historial del asistente</h2>
+<partial name="_BarraBusqueda" model="Model.Busqueda" />
+
+<div class="tarjeta">
+    @if (Model.Historial.Elementos.Count == 0)
+    {
+        <p class="tarjeta-cuerpo text-center text-secondary mb-0">Todavía no hay consultas guardadas.</p>
+    }
+    <div class="list-group list-group-flush">
+        @foreach (var consulta in Model.Historial.Elementos)
+        {
+            <details class="list-group-item">
+                <summary>
+                    <span class="texto-suave me-2">@Formato.FechaHora(consulta.FechaRealizada)</span>
+                    <span class="fw-semibold">@consulta.ConsultaIngresada</span>
+                </summary>
+                @if (consulta.RespuestaGenerada != null)
+                {
+                    <div class="mt-3">
+                        <partial name="_TextoAnalisis" model="consulta.RespuestaGenerada" />
+                    </div>
+                }
+            </details>
+        }
+    </div>
+</div>
+
+<partial name="_Paginacion" model="Model.Historial" />
+
+<p class="texto-suave mt-3">
+    <i class="bi bi-info-circle"></i> El asistente responde solo con las cifras que calcula el sistema para el período elegido. El historial incluye también los análisis generados en las otras pantallas del asistente.
+</p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('[data-pregunta]').forEach(boton => boton.addEventListener('click', () => {
+            const campo = document.getElementById('Pregunta');
+            campo.value = boton.dataset.pregunta;
+            campo.focus();
+        }));
+    </script>
+}

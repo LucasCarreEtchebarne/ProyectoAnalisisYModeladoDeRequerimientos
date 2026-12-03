@@ -55,7 +55,7 @@ internal static class ReglasConsultaIa
         analisis.IdConsultaIa = await registrarDA.RegistrarAsync(new ConsultaIaDto
         {
             IdUsuario = idUsuario,
-            ConsultaIngresada = analisis.Descripcion,
+            ConsultaIngresada = analisis.Consulta ?? analisis.Descripcion,
             RespuestaGenerada = respuesta.Texto,
             FechaRealizada = fecha
         });
