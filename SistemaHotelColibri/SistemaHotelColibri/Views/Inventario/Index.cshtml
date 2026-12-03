@@ -13,7 +13,10 @@
     </div>
     <div class="d-flex gap-2">
         <a class="btn btn-outline-secondary" asp-action="Movimientos"><i class="bi bi-arrow-left-right"></i> Movimientos</a>
-        <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-lg"></i> Nuevo producto</a>
+        @if (User.IsInRole(Roles.Administrador))
+        {
+            <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-lg"></i> Nuevo producto</a>
+        }
     </div>
 </div>
 
@@ -74,8 +77,11 @@
                         <td><partial name="_EstadoProducto" model="p" /></td>
                         <td class="text-end text-nowrap">
                             <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@p.IdProducto" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@p.IdProducto" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
-                            @if (p.EstadoProducto == Estados.ProductoInventario.Activo)
+                            @if (User.IsInRole(Roles.Administrador))
+                            {
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@p.IdProducto" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
+                            }
+                            @if (User.IsInRole(Roles.Administrador) && p.EstadoProducto == Estados.ProductoInventario.Activo)
                             {
                                 <form asp-action="Eliminar" asp-route-id="@p.IdProducto" method="post" class="d-inline"
                                       data-confirmar="¿Desea inactivar el producto «@p.NombreProducto»? Dejará de aparecer en el inventario activo."
