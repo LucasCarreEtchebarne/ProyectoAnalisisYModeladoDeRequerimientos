@@ -15,27 +15,33 @@ public class AsistenteIaController : ControladorBase
 {
     private readonly IObtenerReporteOcupacionBL _ocupacionBL;
     private readonly IObtenerReporteVentasBL _ventasBL;
+    private readonly IObtenerReporteIngresosBL _ingresosBL;
     private readonly IAnalizarOcupacionIaBL _analizarOcupacionBL;
     private readonly IAnalizarVentasIaBL _analizarVentasBL;
     private readonly IObtenerRecomendacionesCompraBL _recomendacionesCompraBL;
     private readonly IAnalizarComprasIaBL _analizarComprasBL;
+    private readonly IAnalizarFinancieroIaBL _analizarFinancieroBL;
     private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public AsistenteIaController(
         IObtenerReporteOcupacionBL ocupacionBL,
         IObtenerReporteVentasBL ventasBL,
+        IObtenerReporteIngresosBL ingresosBL,
         IAnalizarOcupacionIaBL analizarOcupacionBL,
         IAnalizarVentasIaBL analizarVentasBL,
         IObtenerRecomendacionesCompraBL recomendacionesCompraBL,
         IAnalizarComprasIaBL analizarComprasBL,
+        IAnalizarFinancieroIaBL analizarFinancieroBL,
         IRegistrarBitacoraBL bitacoraBL)
     {
         _ocupacionBL = ocupacionBL;
         _ventasBL = ventasBL;
+        _ingresosBL = ingresosBL;
         _analizarOcupacionBL = analizarOcupacionBL;
         _analizarVentasBL = analizarVentasBL;
         _recomendacionesCompraBL = recomendacionesCompraBL;
         _analizarComprasBL = analizarComprasBL;
+        _analizarFinancieroBL = analizarFinancieroBL;
         _bitacoraBL = bitacoraBL;
     }
 
@@ -96,6 +102,24 @@ public class AsistenteIaController : ControladorBase
         var resultado = await _analizarComprasBL.AnalizarAsync(filtro, IdUsuarioActual);
         await RegistrarResultadoAsync(resultado);
         return View(nameof(Compras), AnalisisIaViewModel<RecomendacionesCompraDto>.DesdeDto(filtro, resultado, resultado.Recomendaciones));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Financiero(DateOnly? desde, DateOnly? hasta)
+    {
+        var filtro = Filtro(desde, hasta);
+        var actual = await _ingresosBL.ObtenerAsync(filtro);
+        return View(new AnalisisIaViewModel<ReporteIngresosDto> { Filtro = filtro, Actual = actual });
+    }
+
+    [HttpPost]
+    [ActionName(nameof(Financiero))]
+    public async Task<IActionResult> AnalizarFinanciero(DateOnly? desde, DateOnly? hasta)
+    {
+        var filtro = Filtro(desde, hasta);
+        var resultado = await _analizarFinancieroBL.AnalizarAsync(filtro, IdUsuarioActual);
+        await RegistrarResultadoAsync(resultado);
+        return View(nameof(Financiero), AnalisisIaViewModel<ReporteIngresosDto>.DesdeDto(filtro, resultado, resultado.Actual, resultado.Anterior));
     }
 
     private async Task RegistrarResultadoAsync(AnalisisIaDto resultado)
