@@ -203,4 +203,11 @@ public static class Mensajes
     public const string StockInsuficienteIngrediente = "No hay suficiente «{0}» en el inventario: se necesitan {1} {2} y hay {3}.";
     public const string MotivoConsumoPedido = "Consumo por pedido #{0}";
     public const string MotivoDevolucionPedido = "Devolución por cambio o inactivación del pedido #{0}";
+
+    public const string IaNoConfigurada = "El asistente de IA no está configurado. Contacte al administrador del sistema.";
+    public const string IaNoDisponible = "El servicio de IA no está disponible en este momento, intente más tarde.";
+    public const string IaLimiteAlcanzado = "Se alcanzó el límite de consultas al asistente de IA, espere unos minutos e intente de nuevo.";
+    public const string IaConsultaRechazada = "El asistente de IA no puede responder esa consulta. Reformúlela sobre la operación del hotel.";
+    public const string IaSinRespuesta = "El asistente de IA no generó una respuesta, intente de nuevo.";
+    public const string IaError = "Ocurrió un error al consultar el asistente de IA, intente de nuevo.";
 }

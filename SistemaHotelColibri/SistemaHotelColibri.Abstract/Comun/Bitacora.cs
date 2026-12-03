@@ -14,8 +14,9 @@ public static class ModulosBitacora
     public const string Facturacion = "FAC";
     public const string Usuarios = "USR";
     public const string Reportes = "REP";
+    public const string AsistenteIa = "IA";
 
-    public static readonly string[] Todos = [Habitaciones, Pedidos, Inventario, Clientes, Housekeeping, Facturacion, Usuarios, Reportes];
+    public static readonly string[] Todos = [Habitaciones, Pedidos, Inventario, Clientes, Housekeeping, Facturacion, Usuarios, Reportes, AsistenteIa];
 
     public static string Nombre(string modulo) => modulo switch
     {
@@ -27,6 +28,7 @@ public static class ModulosBitacora
         Facturacion => "Facturación",
         Usuarios => "Usuarios",
         Reportes => "Reportes",
+        AsistenteIa => "Asistente IA",
         _ => modulo
     };
 }

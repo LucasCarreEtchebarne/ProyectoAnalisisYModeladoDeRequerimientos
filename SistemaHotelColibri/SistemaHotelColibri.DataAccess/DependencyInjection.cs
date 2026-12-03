@@ -1,6 +1,9 @@
 ﻿using SistemaHotelColibri.Abstract.Interfaces.DataAccess.TareasHousekeeping;
 using SistemaHotelColibri.DataAccess.TareasHousekeeping;
+using Anthropic;
 using Microsoft.AspNetCore.Identity;
+using SistemaHotelColibri.Abstract.Interfaces.DataAccess.ConsultasIa;
+using SistemaHotelColibri.DataAccess.ConsultasIa;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -76,6 +79,21 @@ public static class DependencyInjection
         {
             services.AddScoped<IEnviarCorreoDA, EnviarCorreoRegistroDA>();
         }
+
+        services.Configure<ConfiguracionIa>(configuracion.GetSection(ConfiguracionIa.Seccion));
+        var claveIa = configuracion[ConfiguracionIa.VariableClave];
+        if (!string.IsNullOrWhiteSpace(claveIa))
+        {
+            services.AddSingleton(new AnthropicClient { ApiKey = claveIa });
+            services.AddScoped<IGenerarRespuestaIaDA, GenerarRespuestaIaDA>();
+        }
+        else
+        {
+            services.AddScoped<IGenerarRespuestaIaDA, GenerarRespuestaIaNoConfiguradaDA>();
+        }
+
+        services.AddScoped<IRegistrarConsultaIaDA, RegistrarConsultaIaDA>();
+        services.AddScoped<IObtenerConsultaIaDA, ObtenerConsultaIaDA>();
 
         services.AddScoped<IAgregarInventarioDA, AgregarInventarioDA>();
         services.AddScoped<IExisteNombreInventarioDA, ExisteNombreInventarioDA>();
