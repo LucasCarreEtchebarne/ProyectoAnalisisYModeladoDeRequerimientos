@@ -209,6 +209,7 @@ public static class Mensajes
     public const string IaLimiteAlcanzado = "Se alcanzó el límite de consultas al asistente de IA, espere unos minutos e intente de nuevo.";
     public const string IaConsultaRechazada = "El asistente de IA no puede responder esa consulta. Reformúlela sobre la operación del hotel.";
     public const string IaSinRespuesta = "El asistente de IA no generó una respuesta, intente de nuevo.";
+    public const string IaSinCreditos = "La cuenta del asistente de IA no tiene créditos disponibles. Recargue los créditos en la consola de Anthropic o contacte al administrador del sistema.";
     public const string IaError = "Ocurrió un error al consultar el asistente de IA, intente de nuevo.";
     public const string IaAnalisisGenerado = "El análisis se generó correctamente.";
     public const string IaSinHabitaciones = "No hay habitaciones activas para analizar con los filtros elegidos.";
@@ -218,5 +219,7 @@ public static class Mensajes
     public const string IaSinProductos = "No hay productos activos en el inventario para analizar con los filtros elegidos.";
     public const string IaSinIngresos = "No hay facturas ni pagos en este período ni en el anterior para analizar.";
     public const string IaDescripcionFinanciero = "Análisis financiero del {0} al {1}";
+    public const string IaSinDatosPromociones = "No hay habitaciones activas ni ventas del restaurante para analizar en este período.";
+    public const string IaDescripcionPromociones = "Sugerencias de promociones con los datos del {0} al {1}";
     public const string IaDescripcionCompras ="Recomendaciones de compra con el consumo del {0} al {1} (área: {2})";
 }

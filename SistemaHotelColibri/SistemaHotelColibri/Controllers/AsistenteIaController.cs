@@ -21,6 +21,7 @@ public class AsistenteIaController : ControladorBase
     private readonly IObtenerRecomendacionesCompraBL _recomendacionesCompraBL;
     private readonly IAnalizarComprasIaBL _analizarComprasBL;
     private readonly IAnalizarFinancieroIaBL _analizarFinancieroBL;
+    private readonly IAnalizarPromocionesIaBL _analizarPromocionesBL;
     private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public AsistenteIaController(
@@ -32,6 +33,7 @@ public class AsistenteIaController : ControladorBase
         IObtenerRecomendacionesCompraBL recomendacionesCompraBL,
         IAnalizarComprasIaBL analizarComprasBL,
         IAnalizarFinancieroIaBL analizarFinancieroBL,
+        IAnalizarPromocionesIaBL analizarPromocionesBL,
         IRegistrarBitacoraBL bitacoraBL)
     {
         _ocupacionBL = ocupacionBL;
@@ -42,6 +44,7 @@ public class AsistenteIaController : ControladorBase
         _recomendacionesCompraBL = recomendacionesCompraBL;
         _analizarComprasBL = analizarComprasBL;
         _analizarFinancieroBL = analizarFinancieroBL;
+        _analizarPromocionesBL = analizarPromocionesBL;
         _bitacoraBL = bitacoraBL;
     }
 
@@ -89,7 +92,7 @@ public class AsistenteIaController : ControladorBase
     [HttpGet]
     public async Task<IActionResult> Compras(DateOnly? desde, DateOnly? hasta, string? area)
     {
-        var filtro = FiltroCompras(desde, hasta, area);
+        var filtro = FiltroUltimosDias(desde, hasta, area);
         var actual = await _recomendacionesCompraBL.ObtenerAsync(filtro);
         return View(new AnalisisIaViewModel<RecomendacionesCompraDto> { Filtro = filtro, Actual = actual });
     }
@@ -98,7 +101,7 @@ public class AsistenteIaController : ControladorBase
     [ActionName(nameof(Compras))]
     public async Task<IActionResult> AnalizarCompras(DateOnly? desde, DateOnly? hasta, string? area)
     {
-        var filtro = FiltroCompras(desde, hasta, area);
+        var filtro = FiltroUltimosDias(desde, hasta, area);
         var resultado = await _analizarComprasBL.AnalizarAsync(filtro, IdUsuarioActual);
         await RegistrarResultadoAsync(resultado);
         return View(nameof(Compras), AnalisisIaViewModel<RecomendacionesCompraDto>.DesdeDto(filtro, resultado, resultado.Recomendaciones));
@@ -120,6 +123,28 @@ public class AsistenteIaController : ControladorBase
         var resultado = await _analizarFinancieroBL.AnalizarAsync(filtro, IdUsuarioActual);
         await RegistrarResultadoAsync(resultado);
         return View(nameof(Financiero), AnalisisIaViewModel<ReporteIngresosDto>.DesdeDto(filtro, resultado, resultado.Actual, resultado.Anterior));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Promociones(DateOnly? desde, DateOnly? hasta)
+    {
+        var filtro = FiltroUltimosDias(desde, hasta);
+        var actual = new DatosPromocionesDto
+        {
+            Ocupacion = await _ocupacionBL.ObtenerAsync(FiltroUltimosDias(desde, hasta)),
+            Ventas = await _ventasBL.ObtenerAsync(FiltroUltimosDias(desde, hasta))
+        };
+        return View(new AnalisisIaViewModel<DatosPromocionesDto> { Filtro = filtro, Actual = actual });
+    }
+
+    [HttpPost]
+    [ActionName(nameof(Promociones))]
+    public async Task<IActionResult> AnalizarPromociones(DateOnly? desde, DateOnly? hasta)
+    {
+        var filtro = FiltroUltimosDias(desde, hasta);
+        var resultado = await _analizarPromocionesBL.AnalizarAsync(filtro, IdUsuarioActual);
+        await RegistrarResultadoAsync(resultado);
+        return View(nameof(Promociones), AnalisisIaViewModel<DatosPromocionesDto>.DesdeDto(filtro, resultado, resultado.Actual, resultado.Anterior));
     }
 
     private async Task RegistrarResultadoAsync(AnalisisIaDto resultado)
@@ -147,7 +172,7 @@ public class AsistenteIaController : ControladorBase
         };
     }
 
-    private static FiltroReporte FiltroCompras(DateOnly? desde, DateOnly? hasta, string? area)
+    private static FiltroReporte FiltroUltimosDias(DateOnly? desde, DateOnly? hasta, string? area = null)
     {
         var hoy = HoraCostaRica.Hoy;
         return new FiltroReporte

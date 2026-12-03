@@ -1,0 +1,44 @@
+@using SistemaHotelColibri.Abstract.Modelos.ConsultasIa
+@using SistemaHotelColibri.ViewModels.AsistenteIa
+@using SistemaHotelColibri.ViewModels.Reportes
+@model AnalisisIaViewModel<DatosPromocionesDto>
+@{
+    ViewData["Title"] = "Sugerencias de promociones";
+    var ocupacion = Model.Actual.Ocupacion;
+    var ventas = Model.Actual.Ventas;
+    var anterior = Model.Anterior;
+    var dias = ocupacion.Hasta.DayNumber - ocupacion.Desde.DayNumber + 1;
+    string Pct(decimal valor) => valor.ToString("0.0") + " %";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <h1>Sugerencias de promociones y descuentos</h1>
+        <p>IA-005 · Del @Formato.Fecha(ocupacion.Desde) al @Formato.Fecha(ocupacion.Hasta) (@dias días)</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+<form method="get" asp-action="Promociones" class="tarjeta tarjeta-cuerpo filtros-reporte mb-3">
+    <partial name="~/Views/Reporte/_RangoFechas.cshtml" model="Model.Filtro" />
+    <div class="filtros-reporte-campos">
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-funnel"></i> Ver datos</button>
+    </div>
+</form>
+
+<partial name="~/Views/Reporte/_Kpis.cshtml" model="@(new[]
+{
+    new KpiViewModel("Ocupación", Pct(ocupacion.PorcentajeOcupacion), anterior == null ? $"{ocupacion.NochesOcupadas} de {ocupacion.NochesDisponibles} noches" : $"período anterior: {Pct(anterior.Ocupacion.PorcentajeOcupacion)}", "bi-door-open", "verde"),
+    new KpiViewModel("Tarifa promedio", Formato.Colones(ocupacion.TarifaPromedio), anterior == null ? "por noche ocupada" : $"período anterior: {Formato.Colones(anterior.Ocupacion.TarifaPromedio)}", "bi-tag", "violeta"),
+    new KpiViewModel("Ventas del restaurante", Formato.Colones(ventas.Ventas), anterior == null ? $"{ventas.CantidadPedidos} pedidos" : $"período anterior: {Formato.Colones(anterior.Ventas.Ventas)}", "bi-cup-hot", "ambar"),
+    new KpiViewModel("Ticket promedio", Formato.Colones(ventas.TicketPromedio), anterior == null ? "por pedido" : $"período anterior: {Formato.Colones(anterior.Ventas.TicketPromedio)}", "bi-receipt", "cielo")
+})" />
+
+<partial name="_TarjetaAnalisis" model="@(new TarjetaAnalisisViewModel("Promociones", Model.Filtro, Model.Analisis, Model.FechaAnalisis,
+    anterior?.Ocupacion.Desde, anterior?.Ocupacion.Hasta, ocupacion.TotalHabitaciones > 0 || ventas.CantidadPedidos > 0,
+    $"Genere sugerencias de promociones y descuentos a partir de la ocupación y las ventas de este período, comparadas con los {dias} días anteriores.",
+    "No hay habitaciones activas ni ventas del restaurante en este período."))" />
+
+<p class="texto-suave mt-3">
+    <i class="bi bi-info-circle"></i> Las cifras salen de los reportes de ocupación (REP-001) y de ventas (REP-002). La IA solo redacta las sugerencias; revise cada promoción antes de aplicarla.
+</p>

@@ -70,10 +70,19 @@ public class GenerarRespuestaIaDA : IGenerarRespuestaIaDA
             _registro.LogError(ex, "No se pudo conectar con la API de IA.");
             return RespuestaIaDto.Error(Mensajes.IaNoDisponible);
         }
+        catch (AnthropicApiException ex) when (SinCreditos(ex))
+        {
+            _registro.LogError(ex, "La cuenta de la API de IA no tiene créditos.");
+            return RespuestaIaDto.Error(Mensajes.IaSinCreditos);
+        }
         catch (AnthropicApiException ex)
         {
             _registro.LogError(ex, "Error al consultar la API de IA.");
             return RespuestaIaDto.Error(Mensajes.IaError);
         }
     }
+
+    private static bool SinCreditos(AnthropicApiException ex) =>
+        ex.Message.Contains("credit balance", StringComparison.OrdinalIgnoreCase)
+        || ex.Message.Contains("billing_error", StringComparison.OrdinalIgnoreCase);
 }
