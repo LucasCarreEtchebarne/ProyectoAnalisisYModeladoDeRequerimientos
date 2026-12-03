@@ -44,7 +44,10 @@ else
                             <td class="text-end">@Formato.Cantidad(p.StockMinimo)</td>
                             <td class="text-end">@Formato.Cantidad(p.StockMinimo - p.Stock)</td>
                             <td class="text-end">
-                                <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@p.IdProducto">Actualizar stock</a>
+                                @if (User.IsInRole(Roles.Administrador))
+                                {
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@p.IdProducto">Actualizar stock</a>
+                                }
                             </td>
                         </tr>
                     }
