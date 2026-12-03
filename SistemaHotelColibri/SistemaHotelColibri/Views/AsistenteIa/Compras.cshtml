@@ -1,0 +1,99 @@
+@using SistemaHotelColibri.Abstract.Modelos.ConsultasIa
+@using SistemaHotelColibri.ViewModels.AsistenteIa
+@using SistemaHotelColibri.ViewModels.Reportes
+@model AnalisisIaViewModel<RecomendacionesCompraDto>
+@{
+    ViewData["Title"] = "Recomendaciones de compra";
+    var actual = Model.Actual;
+
+    string ClasePrioridad(string prioridad) => prioridad switch
+    {
+        RecomendacionCompraDto.PrioridadUrgente => "estado-cancelado",
+        RecomendacionCompraDto.PrioridadPronto => "estado-alerta",
+        _ => "estado-activo"
+    };
+
+    string Dias(decimal? dias) => dias == null ? "—" : $"{dias:0.0} d";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <h1>Recomendaciones de compra</h1>
+        <p>IA-003 · Existencias al @Formato.Fecha(HoraCostaRica.Hoy) · Consumo del @Formato.Fecha(actual.Desde) al @Formato.Fecha(actual.Hasta) (@actual.Dias días)</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+<form method="get" asp-action="Compras" class="tarjeta tarjeta-cuerpo filtros-reporte mb-3">
+    <partial name="~/Views/Reporte/_RangoFechas.cshtml" model="Model.Filtro" />
+    <div class="filtros-reporte-campos">
+        <div>
+            <label class="form-label" for="area">Área</label>
+            <select class="form-select" id="area" name="area">
+                <option value="">Todas</option>
+                @foreach (var area in Catalogos.AreasInventario)
+                {
+                    <option value="@area" selected="@(Model.Filtro.Area == area)">@area</option>
+                }
+            </select>
+        </div>
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-funnel"></i> Ver datos</button>
+    </div>
+</form>
+
+<partial name="~/Views/Reporte/_Kpis.cshtml" model="@(new[]
+{
+    new KpiViewModel("Productos activos", actual.TotalProductos.ToString(), "en el inventario", "bi-box-seam", "verde"),
+    new KpiViewModel("Urgentes", actual.Urgentes.ToString(), "en el mínimo o por debajo", "bi-x-octagon", "coral"),
+    new KpiViewModel("Pronto", actual.Pronto.ToString(), $"llegan al mínimo en {RecomendacionesCompraDto.DiasAviso} días o menos", "bi-exclamation-triangle", "ambar"),
+    new KpiViewModel("Por comprar", actual.PorComprar.ToString(), "productos con compra sugerida", "bi-cart-check", "cielo")
+})" />
+
+<section class="tarjeta mb-3">
+    <div class="tarjeta-cuerpo pb-0"><h2 class="titulo-tarjeta"><i class="bi bi-calculator"></i> Cálculo del sistema</h2></div>
+    <div class="table-responsive">
+        <table class="table table-hover tabla-datos">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th class="text-end">Stock</th>
+                    <th class="text-end">Mínimo</th>
+                    <th class="text-end">Consumo diario</th>
+                    <th class="text-end">Cobertura</th>
+                    <th class="text-end">Compra sugerida</th>
+                    <th>Prioridad</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (actual.Productos.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-secondary py-4">No hay productos activos con ese filtro.</td></tr>
+                }
+                @foreach (var p in actual.Productos)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@p.Producto</div>
+                            <div class="texto-suave">@p.Categoria · @(p.Proveedor ?? "Sin proveedor")</div>
+                        </td>
+                        <td class="text-end text-nowrap">@Formato.Cantidad(p.Stock) @p.UnidadMedida</td>
+                        <td class="text-end text-nowrap">@Formato.Cantidad(p.StockMinimo)</td>
+                        <td class="text-end text-nowrap">@(p.Salidas == 0 ? "—" : Formato.Cantidad(p.ConsumoDiario))</td>
+                        <td class="text-end text-nowrap">@Dias(p.DiasCobertura)</td>
+                        <td class="text-end text-nowrap @(p.CompraSugerida > 0 ? "fw-semibold" : "")">@(p.CompraSugerida > 0 ? $"{Formato.Cantidad(p.CompraSugerida)} {p.UnidadMedida}" : "—")</td>
+                        <td><span class="estado @ClasePrioridad(p.Prioridad)">@p.Prioridad</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<partial name="_TarjetaAnalisis" model="@(new TarjetaAnalisisViewModel("Compras", Model.Filtro, Model.Analisis, Model.FechaAnalisis,
+    null, null, actual.TotalProductos > 0,
+    "Genere recomendaciones de compra a partir de estas existencias y del consumo del período, agrupadas por proveedor.",
+    "No hay productos activos en el inventario con ese filtro."))" />
+
+<p class="texto-suave mt-3">
+    <i class="bi bi-info-circle"></i> Consumo diario = salidas del período entre sus días. La compra sugerida cubre el stock mínimo más @RecomendacionesCompraDto.DiasReposicion días de consumo; sin consumo registrado, el doble del mínimo. La IA solo redacta las recomendaciones.
+</p>

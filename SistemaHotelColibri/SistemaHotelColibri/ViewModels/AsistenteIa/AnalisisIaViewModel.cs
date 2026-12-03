@@ -11,7 +11,7 @@ public class AnalisisIaViewModel<TReporte> where TReporte : class, new()
     public string? Analisis { get; set; }
     public DateTime? FechaAnalisis { get; set; }
 
-    public static AnalisisIaViewModel<TReporte> DesdeDto(FiltroReporte filtro, AnalisisIaDto dto, TReporte actual, TReporte anterior) => new()
+    public static AnalisisIaViewModel<TReporte> DesdeDto(FiltroReporte filtro, AnalisisIaDto dto, TReporte actual, TReporte? anterior = null) => new()
     {
         Filtro = filtro,
         Actual = actual,

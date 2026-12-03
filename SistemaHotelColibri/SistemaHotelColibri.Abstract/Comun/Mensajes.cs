@@ -215,4 +215,6 @@ public static class Mensajes
     public const string IaDescripcionOcupacion = "Análisis de ocupación del {0} al {1} (tipo: {2})";
     public const string IaSinVentas = "No hay ventas facturadas del restaurante en este período ni en el anterior para analizar.";
     public const string IaDescripcionVentas = "Análisis de ventas del restaurante del {0} al {1}";
+    public const string IaSinProductos = "No hay productos activos en el inventario para analizar con los filtros elegidos.";
+    public const string IaDescripcionCompras = "Recomendaciones de compra con el consumo del {0} al {1} (área: {2})";
 }

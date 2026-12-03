@@ -12,6 +12,10 @@
                 {
                     <input type="hidden" name="tipoHabitacion" value="@Model.Filtro.TipoHabitacion" />
                 }
+                @if (!string.IsNullOrWhiteSpace(Model.Filtro.Area))
+                {
+                    <input type="hidden" name="area" value="@Model.Filtro.Area" />
+                }
                 <button class="btn btn-primary" type="submit" disabled="@(!Model.Habilitado)">
                     <i class="bi bi-stars"></i> @(Model.Analisis == null ? "Generar análisis" : "Generar de nuevo")
                 </button>

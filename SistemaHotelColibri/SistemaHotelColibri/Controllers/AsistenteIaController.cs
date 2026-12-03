@@ -17,6 +17,8 @@ public class AsistenteIaController : ControladorBase
     private readonly IObtenerReporteVentasBL _ventasBL;
     private readonly IAnalizarOcupacionIaBL _analizarOcupacionBL;
     private readonly IAnalizarVentasIaBL _analizarVentasBL;
+    private readonly IObtenerRecomendacionesCompraBL _recomendacionesCompraBL;
+    private readonly IAnalizarComprasIaBL _analizarComprasBL;
     private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public AsistenteIaController(
@@ -24,12 +26,16 @@ public class AsistenteIaController : ControladorBase
         IObtenerReporteVentasBL ventasBL,
         IAnalizarOcupacionIaBL analizarOcupacionBL,
         IAnalizarVentasIaBL analizarVentasBL,
+        IObtenerRecomendacionesCompraBL recomendacionesCompraBL,
+        IAnalizarComprasIaBL analizarComprasBL,
         IRegistrarBitacoraBL bitacoraBL)
     {
         _ocupacionBL = ocupacionBL;
         _ventasBL = ventasBL;
         _analizarOcupacionBL = analizarOcupacionBL;
         _analizarVentasBL = analizarVentasBL;
+        _recomendacionesCompraBL = recomendacionesCompraBL;
+        _analizarComprasBL = analizarComprasBL;
         _bitacoraBL = bitacoraBL;
     }
 
@@ -74,6 +80,24 @@ public class AsistenteIaController : ControladorBase
         return View(nameof(Ventas), AnalisisIaViewModel<ReporteVentasDto>.DesdeDto(filtro, resultado, resultado.Actual, resultado.Anterior));
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Compras(DateOnly? desde, DateOnly? hasta, string? area)
+    {
+        var filtro = FiltroCompras(desde, hasta, area);
+        var actual = await _recomendacionesCompraBL.ObtenerAsync(filtro);
+        return View(new AnalisisIaViewModel<RecomendacionesCompraDto> { Filtro = filtro, Actual = actual });
+    }
+
+    [HttpPost]
+    [ActionName(nameof(Compras))]
+    public async Task<IActionResult> AnalizarCompras(DateOnly? desde, DateOnly? hasta, string? area)
+    {
+        var filtro = FiltroCompras(desde, hasta, area);
+        var resultado = await _analizarComprasBL.AnalizarAsync(filtro, IdUsuarioActual);
+        await RegistrarResultadoAsync(resultado);
+        return View(nameof(Compras), AnalisisIaViewModel<RecomendacionesCompraDto>.DesdeDto(filtro, resultado, resultado.Recomendaciones));
+    }
+
     private async Task RegistrarResultadoAsync(AnalisisIaDto resultado)
     {
         if (resultado.Exito)
@@ -96,6 +120,17 @@ public class AsistenteIaController : ControladorBase
             Desde = desde ?? inicioMes,
             Hasta = hasta ?? inicioMes.AddMonths(1).AddDays(-1),
             TipoHabitacion = tipoHabitacion
+        };
+    }
+
+    private static FiltroReporte FiltroCompras(DateOnly? desde, DateOnly? hasta, string? area)
+    {
+        var hoy = HoraCostaRica.Hoy;
+        return new FiltroReporte
+        {
+            Desde = desde ?? hoy.AddDays(-29),
+            Hasta = hasta ?? hoy,
+            Area = area
         };
     }
 }

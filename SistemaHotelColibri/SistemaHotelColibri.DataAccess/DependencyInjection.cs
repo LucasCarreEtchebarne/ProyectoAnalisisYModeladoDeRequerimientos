@@ -94,6 +94,7 @@ public static class DependencyInjection
 
         services.AddScoped<IRegistrarConsultaIaDA, RegistrarConsultaIaDA>();
         services.AddScoped<IObtenerConsultaIaDA, ObtenerConsultaIaDA>();
+        services.AddScoped<IObtenerUsoRecetasDA, ObtenerUsoRecetasDA>();
 
         services.AddScoped<IAgregarInventarioDA, AgregarInventarioDA>();
         services.AddScoped<IExisteNombreInventarioDA, ExisteNombreInventarioDA>();
