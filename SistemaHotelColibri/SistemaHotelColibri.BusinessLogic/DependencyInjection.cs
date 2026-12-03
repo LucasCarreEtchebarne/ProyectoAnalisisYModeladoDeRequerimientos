@@ -144,6 +144,7 @@ public static class DependencyInjection
         services.AddScoped<IObtenerBitacoraPorIdBL, ObtenerBitacoraPorIdBL>();
 
         services.AddScoped<IAnalizarOcupacionIaBL, AnalizarOcupacionIaBL>();
+        services.AddScoped<IAnalizarVentasIaBL, AnalizarVentasIaBL>();
 
         return services;
     }

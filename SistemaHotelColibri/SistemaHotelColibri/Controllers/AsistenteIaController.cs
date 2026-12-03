@@ -4,6 +4,7 @@ using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.ConsultasIa;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Reportes;
+using SistemaHotelColibri.Abstract.Modelos.ConsultasIa;
 using SistemaHotelColibri.Abstract.Modelos.Reportes;
 using SistemaHotelColibri.ViewModels.AsistenteIa;
 
@@ -13,16 +14,22 @@ namespace SistemaHotelColibri.Controllers;
 public class AsistenteIaController : ControladorBase
 {
     private readonly IObtenerReporteOcupacionBL _ocupacionBL;
+    private readonly IObtenerReporteVentasBL _ventasBL;
     private readonly IAnalizarOcupacionIaBL _analizarOcupacionBL;
+    private readonly IAnalizarVentasIaBL _analizarVentasBL;
     private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public AsistenteIaController(
         IObtenerReporteOcupacionBL ocupacionBL,
+        IObtenerReporteVentasBL ventasBL,
         IAnalizarOcupacionIaBL analizarOcupacionBL,
+        IAnalizarVentasIaBL analizarVentasBL,
         IRegistrarBitacoraBL bitacoraBL)
     {
         _ocupacionBL = ocupacionBL;
+        _ventasBL = ventasBL;
         _analizarOcupacionBL = analizarOcupacionBL;
+        _analizarVentasBL = analizarVentasBL;
         _bitacoraBL = bitacoraBL;
     }
 
@@ -36,7 +43,7 @@ public class AsistenteIaController : ControladorBase
     {
         var filtro = Filtro(desde, hasta, tipoHabitacion);
         var actual = await _ocupacionBL.ObtenerAsync(filtro);
-        return View(new AnalisisOcupacionViewModel { Filtro = filtro, Actual = actual });
+        return View(new AnalisisIaViewModel<ReporteOcupacionDto> { Filtro = filtro, Actual = actual });
     }
 
     [HttpPost]
@@ -45,7 +52,30 @@ public class AsistenteIaController : ControladorBase
     {
         var filtro = Filtro(desde, hasta, tipoHabitacion);
         var resultado = await _analizarOcupacionBL.AnalizarAsync(filtro, IdUsuarioActual);
+        await RegistrarResultadoAsync(resultado);
+        return View(nameof(Ocupacion), AnalisisIaViewModel<ReporteOcupacionDto>.DesdeDto(filtro, resultado, resultado.Actual, resultado.Anterior));
+    }
 
+    [HttpGet]
+    public async Task<IActionResult> Ventas(DateOnly? desde, DateOnly? hasta)
+    {
+        var filtro = Filtro(desde, hasta);
+        var actual = await _ventasBL.ObtenerAsync(filtro);
+        return View(new AnalisisIaViewModel<ReporteVentasDto> { Filtro = filtro, Actual = actual });
+    }
+
+    [HttpPost]
+    [ActionName(nameof(Ventas))]
+    public async Task<IActionResult> AnalizarVentas(DateOnly? desde, DateOnly? hasta)
+    {
+        var filtro = Filtro(desde, hasta);
+        var resultado = await _analizarVentasBL.AnalizarAsync(filtro, IdUsuarioActual);
+        await RegistrarResultadoAsync(resultado);
+        return View(nameof(Ventas), AnalisisIaViewModel<ReporteVentasDto>.DesdeDto(filtro, resultado, resultado.Actual, resultado.Anterior));
+    }
+
+    private async Task RegistrarResultadoAsync(AnalisisIaDto resultado)
+    {
         if (resultado.Exito)
         {
             await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.AsistenteIa, AccionesBitacora.AnalizarIa,
@@ -55,11 +85,9 @@ public class AsistenteIaController : ControladorBase
         {
             MensajeError(resultado.Mensaje);
         }
-
-        return View(nameof(Ocupacion), AnalisisOcupacionViewModel.DesdeDto(filtro, resultado));
     }
 
-    private static FiltroReporte Filtro(DateOnly? desde, DateOnly? hasta, string? tipoHabitacion)
+    private static FiltroReporte Filtro(DateOnly? desde, DateOnly? hasta, string? tipoHabitacion = null)
     {
         var hoy = HoraCostaRica.Hoy;
         var inicioMes = new DateOnly(hoy.Year, hoy.Month, 1);
