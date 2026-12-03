@@ -1,0 +1,93 @@
+@using SistemaHotelColibri.ViewModels.AsistenteIa
+@using SistemaHotelColibri.ViewModels.Reportes
+@model AnalisisOcupacionViewModel
+@{
+    ViewData["Title"] = "Análisis de ocupación";
+    var actual = Model.Actual;
+    var anterior = Model.Anterior;
+    string Pct(decimal valor) => valor.ToString("0.0") + " %";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <h1>Análisis de ocupación</h1>
+        <p>IA-001 · Del @Formato.Fecha(actual.Desde) al @Formato.Fecha(actual.Hasta) (@actual.Dias días)</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+<form method="get" asp-action="Ocupacion" class="tarjeta tarjeta-cuerpo filtros-reporte mb-3">
+    <partial name="~/Views/Reporte/_RangoFechas.cshtml" model="Model.Filtro" />
+    <div class="filtros-reporte-campos">
+        <div>
+            <label class="form-label" for="tipoHabitacion">Tipo de habitación</label>
+            <select class="form-select" id="tipoHabitacion" name="tipoHabitacion">
+                <option value="">Todos</option>
+                @foreach (var tipo in Catalogos.TiposHabitacion)
+                {
+                    <option value="@tipo" selected="@(Model.Filtro.TipoHabitacion == tipo)">@tipo</option>
+                }
+            </select>
+        </div>
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-funnel"></i> Ver datos</button>
+    </div>
+</form>
+
+<partial name="~/Views/Reporte/_Kpis.cshtml" model="@(new[]
+{
+    new KpiViewModel("Ocupación", Pct(actual.PorcentajeOcupacion), anterior == null ? $"{actual.NochesOcupadas} de {actual.NochesDisponibles} noches" : $"período anterior: {Pct(anterior.PorcentajeOcupacion)}", "bi-pie-chart", "verde"),
+    new KpiViewModel("Reservas", actual.CantidadReservas.ToString(), anterior == null ? $"{actual.TotalHabitaciones} habitaciones" : $"período anterior: {anterior.CantidadReservas}", "bi-calendar-check", "cielo"),
+    new KpiViewModel("Ingreso de hospedaje", Formato.Colones(actual.IngresoHospedaje), anterior == null ? "estimado por noches ocupadas" : $"período anterior: {Formato.Colones(anterior.IngresoHospedaje)}", "bi-cash-coin", "violeta"),
+    new KpiViewModel("Tarifa promedio", Formato.Colones(actual.TarifaPromedio), "por noche ocupada", "bi-tag", "ambar")
+})" />
+
+<section class="tarjeta">
+    <div class="tarjeta-cuerpo">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h2 class="titulo-tarjeta mb-0"><i class="bi bi-stars"></i> Análisis con IA</h2>
+            <form method="post" asp-action="Ocupacion" data-procesando="Generando análisis…">
+                <input type="hidden" name="desde" value="@Model.Filtro.Desde.ToString("yyyy-MM-dd")" />
+                <input type="hidden" name="hasta" value="@Model.Filtro.Hasta.ToString("yyyy-MM-dd")" />
+                <input type="hidden" name="tipoHabitacion" value="@Model.Filtro.TipoHabitacion" />
+                <button class="btn btn-primary" type="submit" disabled="@(actual.TotalHabitaciones == 0)">
+                    <i class="bi bi-stars"></i> @(Model.Analisis == null ? "Generar análisis" : "Generar de nuevo")
+                </button>
+            </form>
+        </div>
+
+        @if (Model.Analisis != null)
+        {
+            <p class="texto-suave mb-3">
+                Generado el @Formato.FechaHora(Model.FechaAnalisis!.Value) · comparado con el período del @Formato.Fecha(anterior!.Desde) al @Formato.Fecha(anterior.Hasta)
+            </p>
+            <partial name="_TextoAnalisis" model="Model.Analisis" />
+        }
+        else if (actual.TotalHabitaciones == 0)
+        {
+            <p class="texto-suave mb-0">No hay habitaciones activas con ese filtro.</p>
+        }
+        else
+        {
+            <p class="texto-suave mb-0">
+                Genere un análisis de la ocupación de este período, comparada con los @actual.Dias días anteriores,
+                con hallazgos y recomendaciones. La consulta queda guardada en el historial del asistente.
+            </p>
+        }
+    </div>
+</section>
+
+<p class="texto-suave mt-3">
+    <i class="bi bi-info-circle"></i> Las cifras salen del reporte de ocupación (REP-001); la IA solo redacta el análisis. Revise las recomendaciones antes de aplicarlas.
+</p>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('form[data-procesando]').forEach(function (formulario) {
+            formulario.addEventListener('submit', function () {
+                var boton = formulario.querySelector('button[type="submit"]');
+                boton.disabled = true;
+                boton.innerHTML = '<span class="spinner-border spinner-border-sm"></span> ' + formulario.dataset.procesando;
+            });
+        });
+    </script>
+}

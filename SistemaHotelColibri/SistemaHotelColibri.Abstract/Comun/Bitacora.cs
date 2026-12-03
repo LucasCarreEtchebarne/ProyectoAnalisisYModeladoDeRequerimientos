@@ -50,4 +50,5 @@ public static class AccionesBitacora
     public const string Cancelar = "Cancelar";
     public const string Generar = "Generar reporte";
     public const string Exportar = "Exportar reporte";
+    public const string AnalizarIa = "Generar análisis IA";
 }

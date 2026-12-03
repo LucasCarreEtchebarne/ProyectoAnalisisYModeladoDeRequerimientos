@@ -1,0 +1,35 @@
+@{
+    ViewData["Title"] = "Asistente IA";
+    var analisis = new List<(string Accion, string Codigo, string Icono, string Color, string Titulo, string Descripcion)>
+    {
+        ("Ocupacion", "IA-001", "bi-door-open", "verde", "Análisis de ocupación", "Ocupación por tipo, habitación y día de la semana, comparada con el período anterior, con recomendaciones.")
+    };
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <h1>Asistente IA</h1>
+        <p>Análisis y recomendaciones generados con inteligencia artificial a partir de los datos del hotel.</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    @foreach (var a in analisis)
+    {
+        <div class="col-12 col-md-6 col-xl-4">
+            <a class="tarjeta indicador tarjeta-reporte" asp-action="@a.Accion">
+                <div class="indicador-icono icono-@a.Color"><i class="bi @a.Icono"></i></div>
+                <div>
+                    <div class="texto-suave">@a.Codigo</div>
+                    <div class="indicador-titulo">@a.Titulo</div>
+                    <div class="indicador-etiqueta">@a.Descripcion</div>
+                </div>
+                <i class="bi bi-arrow-right indicador-flecha"></i>
+            </a>
+        </div>
+    }
+</div>
+
+<p class="texto-suave mt-3">
+    <i class="bi bi-info-circle"></i> Las cifras las calcula el sistema; la IA solo redacta el análisis. Revise las recomendaciones antes de aplicarlas.
+</p>

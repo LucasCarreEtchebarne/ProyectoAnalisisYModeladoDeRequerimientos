@@ -210,4 +210,7 @@ public static class Mensajes
     public const string IaConsultaRechazada = "El asistente de IA no puede responder esa consulta. Reformúlela sobre la operación del hotel.";
     public const string IaSinRespuesta = "El asistente de IA no generó una respuesta, intente de nuevo.";
     public const string IaError = "Ocurrió un error al consultar el asistente de IA, intente de nuevo.";
+    public const string IaAnalisisGenerado = "El análisis se generó correctamente.";
+    public const string IaSinHabitaciones = "No hay habitaciones activas para analizar con los filtros elegidos.";
+    public const string IaDescripcionOcupacion = "Análisis de ocupación del {0} al {1} (tipo: {2})";
 }

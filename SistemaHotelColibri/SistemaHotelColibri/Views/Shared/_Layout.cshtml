@@ -119,6 +119,13 @@
 
                 @if (User.IsInRole(Roles.Administrador))
                 {
+                    <a class="sidebar-link @Activo("AsistenteIa")" asp-controller="AsistenteIa" asp-action="Index">
+                        <i class="bi bi-stars"></i> Asistente IA
+                    </a>
+                }
+
+                @if (User.IsInRole(Roles.Administrador))
+                {
                     <div class="sidebar-seccion">Administración</div>
                     <a class="sidebar-link @Activo("Usuario")" asp-controller="Usuario" asp-action="Index">
                         <i class="bi bi-person-gear"></i> Usuarios

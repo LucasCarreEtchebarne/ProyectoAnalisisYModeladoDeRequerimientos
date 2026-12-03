@@ -1136,6 +1136,14 @@ section .pos-cuenta-total { margin: 0; }
 .mini-barra > div { height: 100%; background: var(--color-acento); border-radius: 999px; }
 .celda-porcentaje span { font-size: .8rem; font-weight: 600; min-width: 48px; text-align: right; }
 
+/* ---------- Asistente IA ---------- */
+.analisis-ia { max-width: 860px; line-height: 1.6; }
+.analisis-ia h3 { font-size: 1rem; font-weight: 700; color: var(--color-titulo); margin: 1.25rem 0 .4rem; }
+.analisis-ia h3:first-child { margin-top: 0; }
+.analisis-ia p { margin-bottom: .6rem; }
+.analisis-ia ul { padding-left: 1.25rem; margin-bottom: .6rem; }
+.analisis-ia li { margin-bottom: .3rem; }
+
 @media (max-width: 575.98px) {
     .rango-fechas { flex-direction: column; width: 100%; }
     .filtros-reporte-campos { margin-left: 0; width: 100%; }

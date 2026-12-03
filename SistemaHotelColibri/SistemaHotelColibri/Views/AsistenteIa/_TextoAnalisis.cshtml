@@ -1,0 +1,40 @@
+@model string
+@{
+    var lineas = Model.Replace("\r", string.Empty).Split('\n', StringSplitOptions.TrimEntries).Append(string.Empty);
+    var vinetas = new List<string>();
+}
+<div class="analisis-ia">
+    @foreach (var linea in lineas)
+    {
+        if (linea.StartsWith("- "))
+        {
+            vinetas.Add(linea[2..]);
+            continue;
+        }
+
+        if (vinetas.Count > 0)
+        {
+            <ul>
+                @foreach (var vineta in vinetas)
+                {
+                    <li>@vineta</li>
+                }
+            </ul>
+            vinetas.Clear();
+        }
+
+        if (linea.Length == 0)
+        {
+            continue;
+        }
+
+        if (linea.EndsWith(':') && linea.Length <= 60)
+        {
+            <h3>@linea.TrimEnd(':')</h3>
+        }
+        else
+        {
+            <p>@linea</p>
+        }
+    }
+</div>
