@@ -1174,3 +1174,24 @@ section .pos-cuenta-total { margin: 0; }
     body { background: #fff; }
     .tarjeta { border-color: #ccc; break-inside: avoid; }
 }
+
+.calendario { padding: 1rem; }
+.calendario-navegacion { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1rem; }
+.calendario-titulo { min-width: 10rem; text-align: center; color: var(--color-titulo); }
+.calendario-grilla { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--color-borde); border-left: 1px solid var(--color-borde); }
+.calendario-cabecera { padding: .75rem .25rem; text-align: center; font-weight: 600; font-size: .85rem; color: var(--color-texto-suave); background: var(--color-fondo); border-right: 1px solid var(--color-borde); border-bottom: 1px solid var(--color-borde); }
+.calendario-dia { min-height: 5.5rem; border-right: 1px solid var(--color-borde); border-bottom: 1px solid var(--color-borde); background: var(--color-superficie); }
+.calendario-dia-vacio { background: transparent; }
+.calendario-dia-enlace { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; height: 100%; padding: .5rem .6rem; text-decoration: none; color: var(--color-texto); }
+.calendario-dia-enlace:hover { background: var(--color-acento-suave); }
+.calendario-numero { font-weight: 600; }
+.calendario-cantidad { align-self: flex-end; min-width: 1.6rem; padding: .1rem .45rem; border-radius: 999px; text-align: center; font-size: .8rem; font-weight: 700; color: var(--color-acento-hover); background: var(--color-acento-suave); }
+.calendario-dia-hoy .calendario-numero { display: inline-block; min-width: 1.7rem; padding: .05rem .4rem; border-radius: 8px; text-align: center; color: #fff; background: var(--color-acento); }
+.calendario-dia-activo { outline: 2px solid var(--color-acento); outline-offset: -2px; }
+.calendario-lista-encabezado { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--color-borde); }
+.calendario-reserva { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; padding: .85rem 1.25rem; }
+
+@media (max-width: 768px) {
+    .calendario-dia { min-height: 4rem; }
+    .calendario-cabecera { font-size: .7rem; }
+}

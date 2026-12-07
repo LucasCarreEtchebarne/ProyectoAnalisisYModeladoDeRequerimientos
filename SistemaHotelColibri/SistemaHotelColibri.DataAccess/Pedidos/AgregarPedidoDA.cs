@@ -27,6 +27,7 @@ public class AgregarPedidoDA : IAgregarPedidoDA
             IdReserva = pedido.IdReserva,
             TipoPedido = pedido.TipoPedido,
             EstadoPedido = Estados.Pedido.Pendiente,
+            FechaHoraPedido = HoraCostaRica.Ahora,
             Observaciones = pedido.Observaciones,
             DetallePedido = pedido.Detalles
                 .Select(detalle => new DetallePedido
