@@ -1,73 +1,97 @@
 @using SistemaHotelColibri.Abstract.Modelos.Reservas
-@model ResultadoPaginado<ReservaDto>
+@using SistemaHotelColibri.ViewModels.Reservas
+@using System.Globalization
+@model CalendarioReservasViewModel
 @{
-    ViewData["Title"] = "Reservas";
-    var barraBusqueda = (BarraBusquedaViewModel)ViewBag.Busqueda;
+	ViewData["Title"] = "Reservas";
+	var barraBusqueda = (BarraBusquedaViewModel)ViewBag.Busqueda;
+	var cultura = new CultureInfo("es-CR");
+	var hoy = HoraCostaRica.Hoy;
+	var busqueda = Context.Request.Query["busqueda"].ToString();
+	var estado = Context.Request.Query["estado"].ToString();
+	var nombresDia = new[] { "Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb" };
+	var totalCeldas = (int)Math.Ceiling((Model.HuecosIniciales + Model.DiasEnElMes) / 7.0) * 7;
 }
 
 <div class="encabezado-pagina">
-    <div>
-        <h1>Reservas</h1>
-        <p>Consulta de reservas registradas y su estado actual.</p>
-    </div>
-    <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-lg"></i> Nueva reserva</a>
+	<div>
+		<h1>Reservas</h1>
+		<p>Calendario de reservas registradas y su estado actual.</p>
+	</div>
+	<a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-lg"></i> Nueva reserva</a>
 </div>
 
 <partial name="_TarjetasResumen" model="(List<TarjetaResumenViewModel>)ViewBag.Resumen" />
 
 <partial name="_BarraBusqueda" model="barraBusqueda" />
 
-<div class="tarjeta">
-    <div class="table-responsive">
-        <table class="table table-hover tabla-datos">
-            <thead>
-                <tr>
-                    <th>Cliente</th>
-                    <th>Habitación</th>
-                    <th>Entrada</th>
-                    <th>Salida</th>
-                    <th class="text-end">Noches</th>
-                    <th class="text-end">Monto</th>
-                    <th>Estado</th>
-                    <th class="text-end">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model.Elementos.Count == 0)
-                {
-                    <tr>
-                        <td colspan="8" class="text-center text-secondary py-5">
-                            <i class="bi bi-inbox d-block fs-3 mb-2"></i>
-                            @Mensajes.NoExistenReservas
-                        </td>
-                    </tr>
-                }
-                @foreach (var r in Model.Elementos)
-                {
-                    <tr class="@(r.EstadoReserva == Estados.Reserva.Cancelada ? "fila-inactiva" : "")">
-                        <td><a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@r.IdReserva">@r.NombreCliente</a></td>
-                        <td>@r.NumeroHabitacion</td>
-                        <td class="text-nowrap">@Formato.Fecha(r.FechaEntrada)</td>
-                        <td class="text-nowrap">@Formato.Fecha(r.FechaSalida)</td>
-                        <td class="text-end">@r.CantidadNoches</td>
-                        <td class="text-end text-nowrap">@Formato.Colones(r.MontoHospedaje)</td>
-                        <td><partial name="_EstadoReserva" model="r" /></td>
-                        <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@r.IdReserva" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@r.IdReserva" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
-                            @if (r.EstadoReserva != Estados.Reserva.Cancelada && r.EstadoReserva != Estados.Reserva.CheckIn && r.EstadoReserva != Estados.Reserva.CheckOut)
-                            {
-                                <form asp-action="Eliminar" asp-route-id="@r.IdReserva" method="post" class="d-inline"
-                                      data-confirmar="¿Desea cancelar la reserva de @r.NombreCliente en la habitación @r.NumeroHabitacion (@Formato.Fecha(r.FechaEntrada) al @Formato.Fecha(r.FechaSalida))?"
-                                      data-confirmar-boton="Cancelar reserva">
-                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Cancelar" aria-label="Cancelar"><i class="bi bi-slash-circle" aria-hidden="true"></i> Cancelar</button>
-                                </form>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+<div class="tarjeta calendario">
+	<div class="calendario-navegacion">
+		<a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-busqueda="@busqueda" asp-route-estado="@estado" asp-route-mes="@Model.MesAnterior.ToString("yyyy-MM")" title="Mes anterior" aria-label="Mes anterior"><i class="bi bi-chevron-left"></i></a>
+		<strong class="calendario-titulo">@cultura.TextInfo.ToTitleCase(Model.Mes.ToString("MMMM yyyy", cultura))</strong>
+		<a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-busqueda="@busqueda" asp-route-estado="@estado" asp-route-mes="@Model.MesSiguiente.ToString("yyyy-MM")" title="Mes siguiente" aria-label="Mes siguiente"><i class="bi bi-chevron-right"></i></a>
+	</div>
+
+	<div class="calendario-grilla">
+		@foreach (var nombre in nombresDia)
+		{
+			<div class="calendario-cabecera">@nombre</div>
+		}
+		@for (var celda = 0; celda < totalCeldas; celda++)
+		{
+			var numeroDia = celda - Model.HuecosIniciales + 1;
+			if (numeroDia < 1 || numeroDia > Model.DiasEnElMes)
+			{
+				<div class="calendario-dia calendario-dia-vacio"></div>
+				continue;
+			}
+
+			var fecha = new DateOnly(Model.Mes.Year, Model.Mes.Month, numeroDia);
+			var cantidad = Model.ReservasDelDia(fecha).Count;
+			var clases = "calendario-dia"
+				+ (fecha == hoy ? " calendario-dia-hoy" : "")
+				+ (fecha == Model.DiaSeleccionado ? " calendario-dia-activo" : "");
+
+			<div class="@clases">
+				<a class="calendario-dia-enlace" asp-action="Index" asp-route-busqueda="@busqueda" asp-route-estado="@estado" asp-route-mes="@Model.Mes.ToString("yyyy-MM")" asp-route-dia="@fecha.ToString("yyyy-MM-dd")" aria-label="Ver reservas del @Formato.Fecha(fecha)">
+					<span class="calendario-numero">@numeroDia</span>
+					@if (cantidad > 0)
+					{
+						<span class="calendario-cantidad" title="@cantidad reserva(s)">@cantidad</span>
+					}
+				</a>
+			</div>
+		}
+	</div>
 </div>
-<partial name="_Paginacion" model="Model" />
+
+@if (Model.DiaSeleccionado is DateOnly diaElegido)
+{
+	var delDia = Model.ReservasDelDia(diaElegido);
+	<div class="tarjeta mt-3">
+		<div class="calendario-lista-encabezado">
+			<strong>Reservas del @Formato.Fecha(diaElegido)</strong>
+			<span class="text-secondary small">@delDia.Count reserva(s)</span>
+		</div>
+		@if (delDia.Count == 0)
+		{
+			<p class="text-center text-secondary py-4 mb-0">
+				<i class="bi bi-inbox d-block fs-3 mb-2"></i>
+				@Mensajes.NoExistenReservas
+			</p>
+		}
+		else
+		{
+			<div class="list-group list-group-flush">
+				@foreach (var r in delDia)
+				{
+					<a class="list-group-item list-group-item-action calendario-reserva @(r.EstadoReserva == Estados.Reserva.Cancelada ? "fila-inactiva" : "")" asp-action="Detalle" asp-route-id="@r.IdReserva">
+						<span class="fw-semibold">@r.NombreCliente</span>
+						<span class="text-secondary small">Habitación @r.NumeroHabitacion · @Formato.Fecha(r.FechaEntrada) al @Formato.Fecha(r.FechaSalida)</span>
+						<span class="ms-auto"><partial name="_EstadoReserva" model="r" /></span>
+					</a>
+				}
+			</div>
+		}
+	</div>
+}
