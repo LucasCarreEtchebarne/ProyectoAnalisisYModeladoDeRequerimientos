@@ -19,7 +19,6 @@ builder.Services
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 builder.Services.AddSingleton<SistemaHotelColibri.Reportes.ExportadorExcel>();
 builder.Services.AddSingleton<SistemaHotelColibri.Reportes.ExportadorPdf>();
-builder.Services.AddHostedService<SistemaHotelColibri.Servicios.CheckOutAutomaticoServicio>();
 
 builder.Services.ConfigureApplicationCookie(opciones =>
 {
