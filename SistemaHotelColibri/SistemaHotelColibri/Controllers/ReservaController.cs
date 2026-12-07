@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Reservas;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
+using SistemaHotelColibri.Abstract.Modelos.Reservas;
 using SistemaHotelColibri.ViewModels.Comun;
 using SistemaHotelColibri.ViewModels.Reservas;
 
@@ -46,15 +47,21 @@ public class ReservaController : ControladorBase
         _opcionesBL = opcionesBL;
     }
 
-    public async Task<IActionResult> Index(string? busqueda, string? estado, int pagina = 1)
+    public async Task<IActionResult> Index(string? busqueda, string? estado, string? mes, string? dia)
     {
         var estadoSeleccionado = estado ?? FiltroListado.TodosLosEstados;
+        var primerDiaMes = DateOnly.TryParseExact(mes + "-01", "yyyy-MM-dd", out var mesElegido)
+            ? mesElegido
+            : new DateOnly(HoraCostaRica.Hoy.Year, HoraCostaRica.Hoy.Month, 1);
+        DateOnly? diaSeleccionado = DateOnly.TryParseExact(dia, "yyyy-MM-dd", out var diaElegido) ? diaElegido : null;
 
         var filtro = new FiltroListado
         {
             Busqueda = busqueda,
             Estado = estadoSeleccionado == FiltroListado.TodosLosEstados ? null : estadoSeleccionado,
-            Pagina = pagina
+            FechaDesde = primerDiaMes,
+            FechaHasta = primerDiaMes.AddMonths(1).AddDays(-1),
+            TamanoPagina = FiltroListado.TamanoPaginaMaximo
         };
 
         ViewBag.Busqueda = new BarraBusquedaViewModel
@@ -79,7 +86,22 @@ public class ReservaController : ControladorBase
             TarjetaEstado("Canceladas", await Contar(Estados.Reserva.Cancelada), "bi-x-circle", "coral", Estados.Reserva.Cancelada, estadoSeleccionado, "reservas")
         };
 
-        return View(await _obtenerBL.ObtenerAsync(filtro));
+        var reservas = new List<ReservaDto>();
+        ResultadoPaginado<ReservaDto> pagina;
+        do
+        {
+            pagina = await _obtenerBL.ObtenerAsync(filtro);
+            reservas.AddRange(pagina.Elementos);
+            filtro.Pagina++;
+        }
+        while (pagina.TienePaginaSiguiente);
+
+        return View(new CalendarioReservasViewModel
+        {
+            Mes = primerDiaMes,
+            DiaSeleccionado = diaSeleccionado,
+            Reservas = reservas
+        });
     }
 
     public async Task<IActionResult> Detalle(int id)

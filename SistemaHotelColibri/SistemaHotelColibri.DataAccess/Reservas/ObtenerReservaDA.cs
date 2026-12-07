@@ -29,6 +29,18 @@ public class ObtenerReservaDA : IObtenerReservaDA
             consulta = consulta.Where(r => r.EstadoReserva == filtro.Estado);
         }
 
+        if (filtro.FechaDesde.HasValue)
+        {
+            var desde = filtro.FechaDesde.Value;
+            consulta = consulta.Where(r => r.FechaSalida >= desde);
+        }
+
+        if (filtro.FechaHasta.HasValue)
+        {
+            var hasta = filtro.FechaHasta.Value;
+            consulta = consulta.Where(r => r.FechaEntrada <= hasta);
+        }
+
         if (!string.IsNullOrWhiteSpace(filtro.Busqueda))
         {
             var texto = filtro.Busqueda;
