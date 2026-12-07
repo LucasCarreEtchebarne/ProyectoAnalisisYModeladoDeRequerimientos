@@ -19,6 +19,7 @@ public class ReservaController : ControladorBase
     private readonly IEliminarReservaBL _eliminarBL;
     private readonly ICheckInReservaBL _checkInBL;
     private readonly ICheckOutReservaBL _checkOutBL;
+    private readonly ICheckOutAutomaticoReservaBL _checkOutAutomaticoBL;
     private readonly IObtenerOpcionesReservaBL _opcionesBL;
     private readonly IClienteReservaBL _clienteReservaBL;
     private readonly IRegistrarBitacoraBL _bitacoraBL;
@@ -31,6 +32,7 @@ public class ReservaController : ControladorBase
         IEliminarReservaBL eliminarBL,
         ICheckInReservaBL checkInBL,
         ICheckOutReservaBL checkOutBL,
+        ICheckOutAutomaticoReservaBL checkOutAutomaticoBL,
         IObtenerOpcionesReservaBL opcionesBL,
         IClienteReservaBL clienteReservaBL,
         IRegistrarBitacoraBL bitacoraBL)
@@ -44,11 +46,14 @@ public class ReservaController : ControladorBase
         _eliminarBL = eliminarBL;
         _checkInBL = checkInBL;
         _checkOutBL = checkOutBL;
+        _checkOutAutomaticoBL = checkOutAutomaticoBL;
         _opcionesBL = opcionesBL;
     }
 
     public async Task<IActionResult> Index(string? busqueda, string? estado, string? mes, string? dia)
     {
+        await _checkOutAutomaticoBL.EjecutarAsync();
+
         var estadoSeleccionado = estado ?? FiltroListado.TodosLosEstados;
         var primerDiaMes = DateOnly.TryParseExact(mes + "-01", "yyyy-MM-dd", out var mesElegido)
             ? mesElegido
