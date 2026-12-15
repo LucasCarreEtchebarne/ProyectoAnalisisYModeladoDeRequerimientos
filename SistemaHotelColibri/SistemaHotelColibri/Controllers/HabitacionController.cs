@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Habitaciones;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Reservas;
 using SistemaHotelColibri.Abstract.Modelos.Habitaciones;
 using SistemaHotelColibri.Abstract.Modelos.Reservas;
@@ -19,6 +20,7 @@ public class HabitacionController : ControladorBase
     private readonly IEditarHabitacionBL _editarBL;
     private readonly IEliminarHabitacionBL _eliminarBL;
     private readonly IObtenerOcupacionHabitacionBL _ocupacionBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public HabitacionController(
         IAgregarHabitacionBL agregarBL,
@@ -26,8 +28,10 @@ public class HabitacionController : ControladorBase
         IObtenerHabitacionPorIdBL obtenerPorIdBL,
         IEditarHabitacionBL editarBL,
         IEliminarHabitacionBL eliminarBL,
-        IObtenerOcupacionHabitacionBL ocupacionBL)
+        IObtenerOcupacionHabitacionBL ocupacionBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _ocupacionBL = ocupacionBL;
         _agregarBL = agregarBL;
         _obtenerBL = obtenerBL;
@@ -109,6 +113,7 @@ public class HabitacionController : ControladorBase
         return View(habitacion);
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     public IActionResult Crear()
     {
         ViewBag.TiposHabitacion = Catalogos.TiposHabitacion;
@@ -117,6 +122,7 @@ public class HabitacionController : ControladorBase
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Crear(HabitacionFormViewModel modelo)
     {
         if (!ModelState.IsValid)
@@ -126,7 +132,8 @@ public class HabitacionController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _agregarBL.AgregarAsync(modelo.ADto());
+        var nuevo = modelo.ADto();
+        var resultado = await _agregarBL.AgregarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
@@ -135,10 +142,28 @@ public class HabitacionController : ControladorBase
             return View(modelo);
         }
 
+        var detalle = UnirCambios(
+            Dato("Número", nuevo.NumeroHabitacion),
+            Dato("Tipo", nuevo.TipoHabitacion),
+            Dato("Capacidad", nuevo.Capacidad),
+            Dato("Precio", nuevo.Precio),
+            Dato("Estado", nuevo.EstadoHabitacion),
+            Dato("Piso", nuevo.Piso),
+            Dato("Camas", nuevo.CantidadCamas),
+            Dato("Tipo de cama", nuevo.TipoCama),
+            Dato("Baño privado", nuevo.BanoPrivado),
+            Dato("Vista", nuevo.Vista),
+            Dato("Aire acondicionado", nuevo.AireAcondicionado),
+            Dato("Televisión", nuevo.Television),
+            Dato("Wifi", nuevo.Wifi),
+            Dato("Descripción", nuevo.Descripcion));
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Habitaciones, AccionesBitacora.Crear,
+            resultado.IdGenerado, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Editar(int id)
     {
         var habitacion = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
@@ -154,6 +179,7 @@ public class HabitacionController : ControladorBase
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Editar(int id, HabitacionFormViewModel modelo)
     {
         modelo.IdHabitacion = id;
@@ -165,7 +191,9 @@ public class HabitacionController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _editarBL.EditarAsync(modelo.ADto());
+        var anterior = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
+        var nuevo = modelo.ADto();
+        var resultado = await _editarBL.EditarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
@@ -174,14 +202,33 @@ public class HabitacionController : ControladorBase
             return View(modelo);
         }
 
+        var detalle = anterior == null ? null : UnirCambios(
+            Cambio("Número", anterior.NumeroHabitacion, nuevo.NumeroHabitacion),
+            Cambio("Tipo", anterior.TipoHabitacion, nuevo.TipoHabitacion),
+            Cambio("Capacidad", anterior.Capacidad, nuevo.Capacidad),
+            Cambio("Precio", anterior.Precio, nuevo.Precio),
+            Cambio("Estado", anterior.EstadoHabitacion, nuevo.EstadoHabitacion),
+            Cambio("Piso", anterior.Piso, nuevo.Piso),
+            Cambio("Camas", anterior.CantidadCamas, nuevo.CantidadCamas),
+            Cambio("Tipo de cama", anterior.TipoCama, nuevo.TipoCama),
+            Cambio("Baño privado", anterior.BanoPrivado, nuevo.BanoPrivado),
+            Cambio("Vista", anterior.Vista, nuevo.Vista),
+            Cambio("Aire acondicionado", anterior.AireAcondicionado, nuevo.AireAcondicionado),
+            Cambio("Televisión", anterior.Television, nuevo.Television),
+            Cambio("Wifi", anterior.Wifi, nuevo.Wifi),
+            Cambio("Descripción", anterior.Descripcion, nuevo.Descripcion));
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Habitaciones, AccionesBitacora.Editar,
+            id, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Administrador)]
     public async Task<IActionResult> Eliminar(int id)
     {
-        MostrarResultado(await _eliminarBL.EliminarAsync(id));
+        await MostrarResultadoAsync(await _eliminarBL.EliminarAsync(id), _bitacoraBL,
+            ModulosBitacora.Habitaciones, AccionesBitacora.Inactivar, id);
         return RedirectToAction(nameof(Index));
     }
 }

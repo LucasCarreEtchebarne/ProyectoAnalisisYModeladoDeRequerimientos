@@ -36,7 +36,7 @@ public class AgregarMenuBL : IAgregarMenuBL
         try
         {
             var idGenerado = await _agregarDA.AgregarAsync(producto);
-            return ResultadoOperacion.Ok(Mensajes.MenuRegistrado, idGenerado);
+            return ResultadoOperacion.Ok(string.Format(Mensajes.MenuRegistrado, producto.NombreProducto), idGenerado);
         }
         catch (Exception)
         {

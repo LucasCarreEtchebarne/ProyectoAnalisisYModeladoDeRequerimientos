@@ -37,7 +37,7 @@ public class CambiarEstadoTareaBL : ICambiarEstadoTareaBL
                 Formato.EstadoTarea(nuevoEstado)));
         }
 
-        DateTime? fechaCompletada = nuevoEstado == Estados.Tarea.Completada ? DateTime.Now : null;
+        DateTime? fechaCompletada = nuevoEstado == Estados.Tarea.Completada ? HoraCostaRica.Ahora : null;
 
         if (!await _cambiarEstadoDA.CambiarEstadoAsync(idTarea, nuevoEstado, fechaCompletada))
         {

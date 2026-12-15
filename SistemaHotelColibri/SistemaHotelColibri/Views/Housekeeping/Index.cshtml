@@ -1,4 +1,4 @@
-﻿@using SistemaHotelColibri.Abstract.Modelos.TareasHousekeeping
+@using SistemaHotelColibri.Abstract.Modelos.TareasHousekeeping
 @model List<TareaHousekeepingDto>
 @{
     ViewData["Title"] = "Housekeeping";
@@ -72,7 +72,7 @@
                             @if (t.EstaActiva)
                             {
                                 <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@t.IdTarea" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
-                                <a class="btn btn-sm btn-outline-danger" asp-action="Cancelar" asp-route-id="@t.IdTarea" title="Cancelar tarea" aria-label="Cancelar tarea"><i class="bi bi-x-circle"></i></a>
+                                <a class="btn btn-sm btn-outline-danger" asp-action="Cancelar" asp-route-id="@t.IdTarea" title="Cancelar tarea" aria-label="Cancelar tarea"><i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar tarea</a>
                             }
                         </td>
                     </tr>

@@ -1,4 +1,4 @@
-using SistemaHotelColibri.Abstract.Comun;
+﻿using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Modelos.Clientes;
 using SistemaHotelColibri.Abstract.Modelos.Habitaciones;
 using SistemaHotelColibri.Abstract.Modelos.Reservas;
@@ -37,15 +37,21 @@ internal static class ReglasReserva
             return Mensajes.CantidadHuespedesInvalida;
         }
 
-        if (reserva.PrecioNoche < 0)
+        if (reserva.PrecioNoche <= 0)
         {
-            return Mensajes.PrecioInvalido;
+            return Mensajes.ReservaPrecioInvalido;
+        }
+
+        if (reserva.EstadoReserva is Estados.Reserva.CheckIn or Estados.Reserva.CheckOut
+            && (original == null || original.EstadoReserva != reserva.EstadoReserva))
+        {
+            return original == null ? Mensajes.ReservaEstadoInicialInvalido : Mensajes.ReservaEstadoPorBoton;
         }
 
         var fechasCambiaron = original == null
             || original.FechaEntrada != reserva.FechaEntrada
             || original.IdHabitacion != reserva.IdHabitacion;
-        if (fechasCambiaron && reserva.FechaEntrada < DateOnly.FromDateTime(DateTime.Today))
+        if (fechasCambiaron && reserva.FechaEntrada < HoraCostaRica.Hoy)
         {
             return Mensajes.FechaEntradaPasada;
         }
@@ -84,4 +90,17 @@ internal static class ReglasReserva
 
         return null;
     }
+
+    public static string? ValidarCheckIn(ReservaDto reserva, DateOnly hoy)
+    {
+        if (reserva.EstadoReserva is not (Estados.Reserva.Pendiente or Estados.Reserva.Confirmada))
+        {
+            return Mensajes.CheckInNoPermitido;
+        }
+
+        return hoy < reserva.FechaEntrada || hoy >= reserva.FechaSalida ? Mensajes.CheckInFueraDeFecha : null;
+    }
+
+    public static string? ValidarCheckOut(ReservaDto reserva) =>
+        reserva.EstadoReserva != Estados.Reserva.CheckIn ? Mensajes.CheckOutNoPermitido : null;
 }

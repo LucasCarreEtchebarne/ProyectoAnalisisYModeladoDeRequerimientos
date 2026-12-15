@@ -36,6 +36,20 @@ public static class InventarioMapeo
         Descripcion = dto.Descripcion
     };
 
+    public static MovimientoInventarioDto ADto(this MovimientoInventario entidad) => new()
+    {
+        IdMovimiento = entidad.IdMovimiento,
+        IdProducto = entidad.IdProducto,
+        NombreProducto = entidad.IdProductoNavigation?.NombreProducto ?? string.Empty,
+        UnidadMedida = entidad.IdProductoNavigation?.UnidadMedida ?? string.Empty,
+        IdPedido = entidad.IdPedido,
+        TipoMovimiento = entidad.TipoMovimiento,
+        Cantidad = entidad.Cantidad,
+        StockResultante = entidad.StockResultante,
+        FechaHora = entidad.FechaHora,
+        Motivo = entidad.Motivo
+    };
+
     public static CategoriaInventarioDto ADto(this CategoriaInventario entidad) => new()
     {
         IdCategoria = entidad.IdCategoria,

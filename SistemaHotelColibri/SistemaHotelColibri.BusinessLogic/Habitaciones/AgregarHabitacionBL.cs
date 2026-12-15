@@ -35,6 +35,6 @@ public class AgregarHabitacionBL : IAgregarHabitacionBL
 
         var idGenerado = await _agregarDA.AgregarAsync(habitacion);
 
-        return ResultadoOperacion.Ok(string.Format(Mensajes.HabitacionRegistrada, idGenerado), idGenerado);
+        return ResultadoOperacion.Ok(string.Format(Mensajes.HabitacionRegistrada, habitacion.NumeroHabitacion), idGenerado);
     }
 }

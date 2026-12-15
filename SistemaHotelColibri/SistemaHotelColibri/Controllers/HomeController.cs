@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
@@ -48,7 +48,7 @@ public class HomeController : ControladorBase
     public async Task<IActionResult> Index()
     {
         var modelo = new InicioViewModel();
-        var hoy = DateOnly.FromDateTime(DateTime.Today);
+        var hoy = HoraCostaRica.Hoy;
 
         // Hospedaje: habitaciones y movimiento de huéspedes del día
         if (TieneRol(Roles.AccesoHospedaje))

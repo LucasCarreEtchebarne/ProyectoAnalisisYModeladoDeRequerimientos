@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Clientes;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Facturas;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Habitaciones;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Menus;
@@ -33,11 +34,13 @@ public class SalonController : ControladorBase
     private readonly IObtenerOcupacionHabitacionBL _ocupacionBL;
     private readonly IObtenerMenuBL _obtenerMenuBL;
     private readonly IObtenerPedidoBL _obtenerPedidoBL;
+    private readonly IObtenerPedidoPorIdBL _obtenerPedidoPorIdBL;
     private readonly ICuentaPedidoBL _cuentaBL;
     private readonly IRegistrarFacturaRestauranteBL _facturarBL;
     private readonly IRegistrarPagoBL _registrarPagoBL;
     private readonly IObtenerFacturaPorIdBL _obtenerFacturaBL;
     private readonly IObtenerClienteBL _obtenerClienteBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public SalonController(
         IObtenerMesaBL obtenerMesaBL,
@@ -47,12 +50,15 @@ public class SalonController : ControladorBase
         IObtenerOcupacionHabitacionBL ocupacionBL,
         IObtenerMenuBL obtenerMenuBL,
         IObtenerPedidoBL obtenerPedidoBL,
+        IObtenerPedidoPorIdBL obtenerPedidoPorIdBL,
         ICuentaPedidoBL cuentaBL,
         IRegistrarFacturaRestauranteBL facturarBL,
         IRegistrarPagoBL registrarPagoBL,
         IObtenerFacturaPorIdBL obtenerFacturaBL,
-        IObtenerClienteBL obtenerClienteBL)
+        IObtenerClienteBL obtenerClienteBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _obtenerMesaBL = obtenerMesaBL;
         _obtenerMesaPorIdBL = obtenerMesaPorIdBL;
         _obtenerHabitacionBL = obtenerHabitacionBL;
@@ -60,6 +66,7 @@ public class SalonController : ControladorBase
         _ocupacionBL = ocupacionBL;
         _obtenerMenuBL = obtenerMenuBL;
         _obtenerPedidoBL = obtenerPedidoBL;
+        _obtenerPedidoPorIdBL = obtenerPedidoPorIdBL;
         _cuentaBL = cuentaBL;
         _facturarBL = facturarBL;
         _registrarPagoBL = registrarPagoBL;
@@ -139,7 +146,8 @@ public class SalonController : ControladorBase
         [
             TarjetaResumenViewModel.Crear("Pendientes", await Contar(Estados.Pedido.Pendiente), "bi-hourglass-split", "ambar", detalle: "cuentas abiertas"),
             TarjetaResumenViewModel.Crear("Confirmados", await Contar(Estados.Pedido.Confirmado), "bi-fire", "cielo", detalle: "en preparación"),
-            TarjetaResumenViewModel.Crear("Entregados", await Contar(Estados.Pedido.Entregado), "bi-bag-check", "verde", detalle: "pedidos cobrados"),
+            TarjetaResumenViewModel.Crear("Entregados", await Contar(Estados.Pedido.Entregado), "bi-bag-check", "verde",
+            detalle: "pedidos entregados"),
             TarjetaResumenViewModel.Crear("Cancelados", await Contar(Estados.Pedido.Cancelado), "bi-x-circle", "coral", detalle: "pedidos")
         ];
 
@@ -187,12 +195,20 @@ public class SalonController : ControladorBase
         }
 
         ResultadoOperacion resultado;
+        var cuentaNueva = destino.Cuenta == null;
+        var idPedido = destino.Cuenta?.IdPedido;
         if (destino.Cuenta != null)
         {
             resultado = await _cuentaBL.AgregarProductoAsync(destino.Cuenta.IdPedido, idProducto);
         }
         else
         {
+            if (destino.Tipo == Habitacion && destino.IdReserva == null)
+            {
+                MensajeError("Solo se pueden hacer pedidos a una habitación con una reserva en check-in.");
+                return RedirectToAction(nameof(Cuenta), new { tipo = destino.Tipo, id, categoria });
+            }
+
             resultado = await _cuentaBL.AbrirAsync(destino.NuevaCuenta(IdUsuarioActual), idProducto);
 
             // Un pedido para llevar nuevo pasa a identificarse por su número de pedido.
@@ -205,6 +221,20 @@ public class SalonController : ControladorBase
         if (!resultado.Exito)
         {
             MensajeError(resultado.Mensaje);
+        }
+        else
+        {
+            var idRegistro = cuentaNueva ? resultado.IdGenerado : idPedido;
+            var actual = idRegistro.HasValue ? await _obtenerPedidoPorIdBL.ObtenerPorIdAsync(idRegistro.Value) : null;
+            var detalle = actual == null ? null
+                : cuentaNueva ? DetallePedido(actual)
+                : UnirCambios(Dato("Producto agregado", actual.Detalles
+                        .FirstOrDefault(d => d.IdProductoMenu == idProducto)?.NombreProducto),
+                    Dato("Origen", OrigenPedido(actual)),
+                    Cambio("Total", null, TotalPedido(actual)));
+            await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Pedidos,
+                cuentaNueva ? AccionesBitacora.Crear : AccionesBitacora.Editar,
+                idRegistro, resultado.Mensaje, detalle);
         }
 
         return RedirectToAction(nameof(Cuenta), new { tipo = destino.Tipo, id, categoria });
@@ -220,10 +250,20 @@ public class SalonController : ControladorBase
             return RedirectToAction(nameof(Index), new { vista = CuentaViewModel.VistaDe(tipo) });
         }
 
+        var anterior = await _obtenerPedidoPorIdBL.ObtenerPorIdAsync(destino.Cuenta.IdPedido);
         var resultado = await _cuentaBL.CambiarCantidadAsync(destino.Cuenta.IdPedido, idProducto, cambio);
         if (!resultado.Exito)
         {
             MensajeError(resultado.Mensaje);
+        }
+        else
+        {
+            var actual = await _obtenerPedidoPorIdBL.ObtenerPorIdAsync(destino.Cuenta.IdPedido);
+            var detalle = anterior == null ? null
+                : actual == null ? Dato("Pedido", "sin productos, eliminado")
+                : CambiosPedido(anterior, actual);
+            await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Pedidos, AccionesBitacora.Editar,
+                destino.Cuenta.IdPedido, resultado.Mensaje, detalle);
         }
 
         // Un pedido para llevar al que se le quitó todo ya no existe: se vuelve a la lista.
@@ -246,7 +286,8 @@ public class SalonController : ControladorBase
         }
         else
         {
-            MostrarResultado(await _cuentaBL.GuardarNotaAsync(destino.Cuenta.IdPedido, observaciones));
+            await MostrarResultadoAsync(await _cuentaBL.GuardarNotaAsync(destino.Cuenta.IdPedido, observaciones),
+                _bitacoraBL, ModulosBitacora.Pedidos, AccionesBitacora.Editar, destino.Cuenta.IdPedido);
         }
 
         return RedirectToAction(nameof(Cuenta), new { tipo, id, categoria });
@@ -293,6 +334,8 @@ public class SalonController : ControladorBase
             }
 
             // 2) Se paga completa en el mismo momento.
+            await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Facturacion, AccionesBitacora.Crear,
+                factura.IdGenerado, factura.Mensaje);
             var emitida = await _obtenerFacturaBL.ObtenerPorIdAsync(factura.IdGenerado);
             var pago = await _registrarPagoBL.RegistrarAsync(new PagoDto
             {
@@ -307,6 +350,8 @@ public class SalonController : ControladorBase
 
             if (pago.Exito)
             {
+                await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Facturacion, AccionesBitacora.Pagar,
+                    factura.IdGenerado, pago.Mensaje);
                 MensajeExito($"{factura.Mensaje} {pago.Mensaje}");
             }
             else
@@ -424,7 +469,7 @@ public class SalonController : ControladorBase
                     {
                         OcupacionHabitacionDto.Hospedada => $"Huésped: {actual!.NombreCliente}",
                         OcupacionHabitacionDto.Reservada => $"Reservada hoy para {actual!.NombreCliente} (sin check-in)",
-                        _ => $"{habitacion.TipoHabitacion} · sin huésped en check-in"
+                        _ => $"{habitacion.TipoHabitacion} · sin huésped en check-in: no se pueden cargar pedidos"
                     };
 
                     // Solo una reserva en check-in se liga al pedido (así el consumo queda a nombre del huésped).

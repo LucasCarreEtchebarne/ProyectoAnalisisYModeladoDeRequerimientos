@@ -37,6 +37,7 @@ public class MovimientoReporteDto
 
 public class InventarioReporteFilaDto
 {
+    public int IdProducto { get; set; }
     public string Producto { get; set; } = string.Empty;
     public string Categoria { get; set; } = string.Empty;
     public string Area { get; set; } = string.Empty;

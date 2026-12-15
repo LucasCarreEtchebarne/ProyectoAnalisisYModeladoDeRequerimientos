@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Reservas;
 using SistemaHotelColibri.Abstract.Modelos.Reservas;
@@ -35,13 +35,14 @@ public class ObtenerOpcionesReservaDA : IObtenerOpcionesReservaDA
             {
                 IdHabitacion = h.IdHabitacion,
                 Texto = h.NumeroHabitacion + " - " + h.TipoHabitacion + " (cap. " + h.Capacidad + ")",
+                Numero = h.NumeroHabitacion,
+                Tipo = h.TipoHabitacion,
                 Precio = h.Precio,
                 Capacidad = h.Capacidad
             })
             .ToListAsync();
 
-        // Fechas ya tomadas de cada habitación, para avisar en el formulario antes de guardar.
-        var hoy = DateOnly.FromDateTime(DateTime.Today);
+        var hoy = HoraCostaRica.Hoy;
         var tomadas = await _contexto.Reserva.AsNoTracking()
             .Where(r => r.EstadoReserva != Estados.Reserva.Cancelada
                      && r.EstadoReserva != Estados.Reserva.CheckOut

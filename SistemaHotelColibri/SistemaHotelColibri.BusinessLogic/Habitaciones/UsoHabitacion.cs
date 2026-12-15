@@ -1,10 +1,9 @@
+﻿using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Pedidos;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Reservas;
 
 namespace SistemaHotelColibri.BusinessLogic.Habitaciones;
 
-// Una habitación no se puede inactivar si todavía tiene reservas vigentes o una cuenta abierta,
-// porque desaparecería de Pedidos y de las reservas pero seguiría comprometida.
 internal static class UsoHabitacion
 {
     public static async Task<string?> MotivoParaNoInactivarAsync(
@@ -12,7 +11,7 @@ internal static class UsoHabitacion
         IObtenerReservasVigentesDA reservasDA,
         IObtenerPedidosAbiertosDA pedidosDA)
     {
-        var hoy = DateOnly.FromDateTime(DateTime.Today);
+        var hoy = HoraCostaRica.Hoy;
         var reserva = (await reservasDA.ObtenerAsync(hoy)).FirstOrDefault(r => r.IdHabitacion == idHabitacion);
         if (reserva != null)
         {

@@ -115,7 +115,7 @@
                     }
                 </div>
                 <span asp-validation-for="MontoRecibido" class="text-danger"></span>
-                <div class="vuelto">Vuelto: <strong id="vuelto">₡ 0.00</strong></div>
+                <div class="vuelto">Vuelto: <strong id="vuelto">₡0,00</strong></div>
             </div>
 
             <div class="campos-pago" data-metodo="@Facturacion.MetodoPago.Tarjeta">
@@ -169,8 +169,8 @@
                 const recibido = parseFloat(monto.value) || 0;
                 const cambio = recibido - total;
                 vuelto.textContent = cambio >= 0
-                    ? '₡ ' + cambio.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-                    : 'Falta ₡ ' + (-cambio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    ? '₡' + cambio.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                    : 'Falta ₡' + (-cambio).toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 vuelto.classList.toggle('text-danger', cambio < 0);
             }
 

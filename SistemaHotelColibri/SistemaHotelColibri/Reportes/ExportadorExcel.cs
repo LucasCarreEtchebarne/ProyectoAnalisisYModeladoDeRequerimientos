@@ -1,3 +1,4 @@
+﻿using SistemaHotelColibri.Abstract.Comun;
 using ClosedXML.Excel;
 
 namespace SistemaHotelColibri.Reportes;
@@ -28,7 +29,7 @@ public class ExportadorExcel
             resumen.Cell(fila++, 1).Value = reporte.Filtros;
         }
 
-        resumen.Cell(fila++, 1).Value = $"Generado el {DateTime.Now:dd/MM/yyyy HH:mm} por {generadoPor}";
+        resumen.Cell(fila++, 1).Value = $"Generado el {HoraCostaRica.Ahora:dd/MM/yyyy HH:mm} por {generadoPor}";
         resumen.Range(3, 1, fila - 1, 1).Style.Font.SetFontColor(XLColor.FromHtml("#64748B"));
 
         fila++;

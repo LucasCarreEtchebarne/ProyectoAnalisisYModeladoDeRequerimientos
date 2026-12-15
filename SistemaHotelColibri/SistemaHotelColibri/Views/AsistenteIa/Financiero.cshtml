@@ -1,0 +1,43 @@
+@using SistemaHotelColibri.Abstract.Modelos.Reportes
+@using SistemaHotelColibri.ViewModels.AsistenteIa
+@using SistemaHotelColibri.ViewModels.Reportes
+@model AnalisisIaViewModel<ReporteIngresosDto>
+@{
+    ViewData["Title"] = "Análisis financiero";
+    var actual = Model.Actual;
+    var anterior = Model.Anterior;
+    var dias = actual.Hasta.DayNumber - actual.Desde.DayNumber + 1;
+    string Cobrado(ReporteIngresosDto r) => r.TotalFacturado == 0 ? "—" : $"{(r.TotalFacturado - r.PendientePorCobrar) * 100 / r.TotalFacturado:0.0} %";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <h1>Análisis financiero consolidado</h1>
+        <p>IA-004 · Del @Formato.Fecha(actual.Desde) al @Formato.Fecha(actual.Hasta) (@dias días)</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+<form method="get" asp-action="Financiero" class="tarjeta tarjeta-cuerpo filtros-reporte mb-3">
+    <partial name="~/Views/Reporte/_RangoFechas.cshtml" model="Model.Filtro" />
+    <div class="filtros-reporte-campos">
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-funnel"></i> Ver datos</button>
+    </div>
+</form>
+
+<partial name="~/Views/Reporte/_Kpis.cshtml" model="@(new[]
+{
+    new KpiViewModel("Total facturado", Formato.Colones(actual.TotalFacturado), anterior == null ? $"{actual.FacturasEmitidas} facturas vigentes" : $"período anterior: {Formato.Colones(anterior.TotalFacturado)}", "bi-receipt", "verde"),
+    new KpiViewModel("Cobrado", Formato.Colones(actual.TotalCobrado), anterior == null ? "pagos aprobados del período" : $"período anterior: {Formato.Colones(anterior.TotalCobrado)}", "bi-cash-coin", "cielo"),
+    new KpiViewModel("Pendiente por cobrar", Formato.Colones(actual.PendientePorCobrar), anterior == null ? "de las facturas del período" : $"período anterior: {Formato.Colones(anterior.PendientePorCobrar)}", "bi-hourglass-split", "ambar"),
+    new KpiViewModel("Porcentaje cobrado", Cobrado(actual), anterior == null ? $"{actual.FacturasAnuladas} facturas anuladas" : $"período anterior: {Cobrado(anterior)}", "bi-percent", "violeta")
+})" />
+
+<partial name="_TarjetaAnalisis" model="@(new TarjetaAnalisisViewModel("Financiero", Model.Filtro, Model.Analisis, Model.FechaAnalisis,
+    anterior?.Desde, anterior?.Hasta, true,
+    $"Genere un análisis financiero que integre lo facturado y los pagos de este período, comparado con los {dias} días anteriores, con hallazgos y recomendaciones.",
+    string.Empty))" />
+
+<p class="texto-suave mt-3">
+    <i class="bi bi-info-circle"></i> Las cifras salen del reporte de ingresos (REP-003): facturas vigentes del período y pagos aprobados recibidos en el período. La IA solo redacta el análisis.
+</p>

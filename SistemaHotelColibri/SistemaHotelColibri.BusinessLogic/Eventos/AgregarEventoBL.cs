@@ -47,7 +47,7 @@ public class AgregarEventoBL : IAgregarEventoBL
         try
         {
             var id = await _agregarDA.AgregarAsync(evento);
-            return ResultadoOperacion.Ok(Mensajes.EventoRegistrado, id);
+            return ResultadoOperacion.Ok(string.Format(Mensajes.EventoRegistrado, evento.NombreEvento), id);
         }
         catch (Exception)
         {

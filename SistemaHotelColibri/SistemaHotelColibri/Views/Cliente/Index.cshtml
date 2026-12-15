@@ -1,4 +1,4 @@
-﻿@using SistemaHotelColibri.Abstract.Modelos.Clientes
+@using SistemaHotelColibri.Abstract.Modelos.Clientes
 @model List<ClienteDto>
 @{
     ViewData["Title"] = "Clientes";
@@ -83,7 +83,7 @@
                                 <form asp-action="Eliminar" asp-route-id="@c.IdCliente" method="post" class="d-inline"
                                       data-confirmar="¿Desea inactivar al cliente «@c.NombreMostrar»? Dejará de aparecer en la lista de clientes activos."
                                       data-confirmar-boton="Inactivar">
-                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Inactivar" aria-label="Inactivar"><i class="bi bi-slash-circle"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Inactivar" aria-label="Inactivar"><i class="bi bi-slash-circle" aria-hidden="true"></i> Inactivar</button>
                                 </form>
                             }
                         </td>

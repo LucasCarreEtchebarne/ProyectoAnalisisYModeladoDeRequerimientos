@@ -32,6 +32,11 @@ public class AgregarReservaBL : IAgregarReservaBL
 
         var cliente = await _obtenerClientePorIdDA.ObtenerPorIdAsync(reserva.IdCliente);
         var habitacion = await _obtenerHabitacionPorIdDA.ObtenerPorIdAsync(reserva.IdHabitacion);
+        if (habitacion != null)
+        {
+            reserva.PrecioNoche = habitacion.Precio;
+        }
+
         var error = ReglasReserva.Validar(reserva, null, cliente, habitacion);
         if (error != null)
         {
@@ -48,7 +53,7 @@ public class AgregarReservaBL : IAgregarReservaBL
         try
         {
             var id = await _agregarDA.AgregarAsync(reserva);
-            return ResultadoOperacion.Ok(Mensajes.ReservaRegistrada, id);
+            return ResultadoOperacion.Ok(string.Format(Mensajes.ReservaRegistrada, cliente?.NombreMostrar, habitacion?.NumeroHabitacion), id);
         }
         catch (Exception)
         {

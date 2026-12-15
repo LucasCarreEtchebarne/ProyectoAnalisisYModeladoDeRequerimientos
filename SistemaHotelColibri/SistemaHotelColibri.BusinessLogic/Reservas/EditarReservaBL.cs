@@ -41,6 +41,18 @@ public class EditarReservaBL : IEditarReservaBL
 
         var cliente = await _obtenerClientePorIdDA.ObtenerPorIdAsync(reserva.IdCliente);
         var habitacion = await _obtenerHabitacionPorIdDA.ObtenerPorIdAsync(reserva.IdHabitacion);
+        if (original.EstadoReserva is Estados.Reserva.Pendiente or Estados.Reserva.Confirmada)
+        {
+            if (habitacion != null)
+            {
+                reserva.PrecioNoche = habitacion.Precio;
+            }
+        }
+        else
+        {
+            reserva.PrecioNoche = original.PrecioNoche;
+        }
+
         var error = ReglasReserva.Validar(reserva, original, cliente, habitacion);
         if (error != null)
         {
@@ -56,7 +68,11 @@ public class EditarReservaBL : IEditarReservaBL
 
         try
         {
-            await _editarDA.EditarAsync(reserva);
+            if (!await _editarDA.EditarAsync(reserva))
+            {
+                return ResultadoOperacion.Error(Mensajes.NoEncontrado);
+            }
+
             return ResultadoOperacion.Ok(Mensajes.ReservaModificada, reserva.IdReserva);
         }
         catch (Exception)

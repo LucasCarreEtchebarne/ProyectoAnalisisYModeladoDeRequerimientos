@@ -1,4 +1,4 @@
-using SistemaHotelColibri.Abstract.Comun;
+﻿using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Facturas;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Facturas;
 
@@ -41,7 +41,7 @@ public class AnularFacturaBL : IAnularFacturaBL
             return ResultadoOperacion.Error(string.Format(Mensajes.LongitudMaxima, "motivo", LongitudMaximaMotivo));
         }
 
-        return await _anularDA.AnularAsync(idFactura, motivoLimpio, DateTime.Now)
+        return await _anularDA.AnularAsync(idFactura, motivoLimpio, HoraCostaRica.Ahora)
             ? ResultadoOperacion.Ok(string.Format(Mensajes.FacturaAnulada, factura.NumeroFactura), idFactura)
             : ResultadoOperacion.Error(Mensajes.FacturaYaAnulada);
     }

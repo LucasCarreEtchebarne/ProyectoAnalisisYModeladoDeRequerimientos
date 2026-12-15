@@ -1,4 +1,4 @@
-using SistemaHotelColibri.Abstract.Comun;
+﻿using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Reservas;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Reservas;
 using SistemaHotelColibri.Abstract.Modelos.Reservas;
@@ -18,7 +18,7 @@ public class ObtenerOcupacionHabitacionBL : IObtenerOcupacionHabitacionBL
 
     public async Task<Dictionary<int, OcupacionHabitacionDto>> ObtenerAsync()
     {
-        var hoy = DateOnly.FromDateTime(DateTime.Today);
+        var hoy = HoraCostaRica.Hoy;
         var vigentes = await _vigentesDA.ObtenerAsync(hoy);
 
         return vigentes

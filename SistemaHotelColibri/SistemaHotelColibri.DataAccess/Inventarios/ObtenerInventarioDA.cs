@@ -25,6 +25,11 @@ public class ObtenerInventarioDA : IObtenerInventarioDA
             consulta = consulta.Where(p => p.EstadoProducto == filtro.Estado);
         }
 
+        if (!string.IsNullOrWhiteSpace(filtro.Categoria))
+        {
+            consulta = consulta.Where(p => p.IdCategoriaNavigation.NombreCategoria == filtro.Categoria);
+        }
+
         if (!string.IsNullOrWhiteSpace(filtro.Busqueda))
         {
             var texto = filtro.Busqueda;

@@ -1,4 +1,4 @@
-using SistemaHotelColibri.Abstract.Comun;
+﻿using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Inventarios;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Inventarios;
 using SistemaHotelColibri.Abstract.Modelos.Inventarios;
@@ -33,7 +33,7 @@ public class AgregarInventarioBL : IAgregarInventarioBL
 
         producto.IdProducto = 0;
         producto.EstadoProducto = Estados.ProductoInventario.Activo;
-        producto.FechaIngreso = DateOnly.FromDateTime(DateTime.Today);
+        producto.FechaIngreso = HoraCostaRica.Hoy;
 
         var idGenerado = await _agregarDA.AgregarAsync(producto);
 

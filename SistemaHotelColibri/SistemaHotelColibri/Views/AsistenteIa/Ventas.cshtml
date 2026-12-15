@@ -1,0 +1,42 @@
+@using SistemaHotelColibri.Abstract.Modelos.Reportes
+@using SistemaHotelColibri.ViewModels.AsistenteIa
+@using SistemaHotelColibri.ViewModels.Reportes
+@model AnalisisIaViewModel<ReporteVentasDto>
+@{
+    ViewData["Title"] = "Análisis de ventas";
+    var actual = Model.Actual;
+    var anterior = Model.Anterior;
+    var dias = actual.Hasta.DayNumber - actual.Desde.DayNumber + 1;
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <h1>Análisis de ventas del restaurante</h1>
+        <p>IA-002 · Del @Formato.Fecha(actual.Desde) al @Formato.Fecha(actual.Hasta) (@dias días)</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+<form method="get" asp-action="Ventas" class="tarjeta tarjeta-cuerpo filtros-reporte mb-3">
+    <partial name="~/Views/Reporte/_RangoFechas.cshtml" model="Model.Filtro" />
+    <div class="filtros-reporte-campos">
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-funnel"></i> Ver datos</button>
+    </div>
+</form>
+
+<partial name="~/Views/Reporte/_Kpis.cshtml" model="@(new[]
+{
+    new KpiViewModel("Ventas", Formato.Colones(actual.Ventas), anterior == null ? "sin servicio ni IVA" : $"período anterior: {Formato.Colones(anterior.Ventas)}", "bi-cash-coin", "verde"),
+    new KpiViewModel("Pedidos", actual.CantidadPedidos.ToString(), anterior == null ? $"{actual.ProductosVendidos} productos vendidos" : $"período anterior: {anterior.CantidadPedidos}", "bi-receipt", "cielo"),
+    new KpiViewModel("Ticket promedio", Formato.Colones(actual.TicketPromedio), anterior == null ? "por pedido" : $"período anterior: {Formato.Colones(anterior.TicketPromedio)}", "bi-tag", "ambar"),
+    new KpiViewModel("Producto más vendido", actual.Productos.FirstOrDefault()?.Producto ?? "—", actual.Productos.Count == 0 ? "sin ventas" : Formato.Colones(actual.Productos[0].Monto), "bi-trophy", "violeta")
+})" />
+
+<partial name="_TarjetaAnalisis" model="@(new TarjetaAnalisisViewModel("Ventas", Model.Filtro, Model.Analisis, Model.FechaAnalisis,
+    anterior?.Desde, anterior?.Hasta, true,
+    $"Genere un análisis de las ventas del restaurante de este período, comparadas con los {dias} días anteriores, con hallazgos y recomendaciones.",
+    string.Empty))" />
+
+<p class="texto-suave mt-3">
+    <i class="bi bi-info-circle"></i> Las cifras salen del reporte de ventas (REP-002): pedidos facturados, sin servicio ni IVA y sin facturas anuladas. La IA solo redacta el análisis.
+</p>

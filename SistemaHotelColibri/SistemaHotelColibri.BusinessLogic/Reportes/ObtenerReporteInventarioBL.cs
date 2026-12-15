@@ -37,6 +37,7 @@ public class ObtenerReporteInventarioBL : IObtenerReporteInventarioBL
         var filas = datos.Productos
             .Select(p => new InventarioReporteFilaDto
             {
+                IdProducto = p.IdProducto,
                 Producto = p.NombreProducto,
                 Categoria = p.NombreCategoria,
                 Area = p.AreaCategoria,

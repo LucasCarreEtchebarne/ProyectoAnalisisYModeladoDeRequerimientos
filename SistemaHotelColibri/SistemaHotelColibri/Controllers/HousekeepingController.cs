@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.TareasHousekeeping;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.ViewModels.Comun;
 using SistemaHotelColibri.ViewModels.TareasHousekeeping;
 
@@ -21,6 +22,7 @@ public class HousekeepingController : ControladorBase
     private readonly ICancelarTareaBL _cancelarBL;
     private readonly IObtenerPersonalHousekeepingBL _obtenerPersonalBL;
     private readonly IObtenerHabitacionesTareaBL _obtenerHabitacionesBL;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public HousekeepingController(
         IAgregarTareaBL agregarBL,
@@ -30,8 +32,10 @@ public class HousekeepingController : ControladorBase
         ICambiarEstadoTareaBL cambiarEstadoBL,
         ICancelarTareaBL cancelarBL,
         IObtenerPersonalHousekeepingBL obtenerPersonalBL,
-        IObtenerHabitacionesTareaBL obtenerHabitacionesBL)
+        IObtenerHabitacionesTareaBL obtenerHabitacionesBL,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _agregarBL = agregarBL;
         _obtenerBL = obtenerBL;
         _obtenerPorIdBL = obtenerPorIdBL;
@@ -100,6 +104,8 @@ public class HousekeepingController : ControladorBase
             return View(modelo);
         }
 
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Housekeeping, AccionesBitacora.Crear,
+            resultado.IdGenerado, resultado.Mensaje);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Index));
     }
@@ -135,7 +141,9 @@ public class HousekeepingController : ControladorBase
             return View(modelo);
         }
 
-        var resultado = await _editarBL.EditarAsync(modelo.ADto());
+        var anterior = await _obtenerPorIdBL.ObtenerPorIdAsync(id);
+        var nuevo = modelo.ADto();
+        var resultado = await _editarBL.EditarAsync(nuevo);
         if (!resultado.Exito)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
@@ -143,6 +151,14 @@ public class HousekeepingController : ControladorBase
             return View(modelo);
         }
 
+        var detalle = anterior == null ? null : UnirCambios(
+            Cambio("Tipo de tarea", anterior.TipoTarea, nuevo.TipoTarea),
+            Cambio("Habitación", anterior.IdHabitacion, nuevo.IdHabitacion),
+            Cambio("Responsable", anterior.IdUsuario, nuevo.IdUsuario),
+            Cambio("Fecha límite", anterior.FechaLimite, nuevo.FechaLimite),
+            Cambio("Observaciones", anterior.Observaciones, nuevo.Observaciones));
+        await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Housekeeping, AccionesBitacora.Editar,
+            id, resultado.Mensaje, detalle);
         MensajeExito(resultado.Mensaje);
         return RedirectToAction(nameof(Detalle), new { id });
     }
@@ -151,7 +167,8 @@ public class HousekeepingController : ControladorBase
     [HttpPost]
     public async Task<IActionResult> CambiarEstado(int id, string nuevoEstado, string? volverA)
     {
-        MostrarResultado(await _cambiarEstadoBL.CambiarEstadoAsync(id, nuevoEstado));
+        await MostrarResultadoAsync(await _cambiarEstadoBL.CambiarEstadoAsync(id, nuevoEstado), _bitacoraBL,
+            ModulosBitacora.Housekeeping, AccionesBitacora.CambiarEstado, id);
 
         return volverA == nameof(Detalle)
             ? RedirectToAction(nameof(Detalle), new { id })
@@ -181,7 +198,8 @@ public class HousekeepingController : ControladorBase
     public async Task<IActionResult> Cancelar(int id, string? motivo)
     {
         var resultado = await _cancelarBL.CancelarAsync(id, motivo);
-        MostrarResultado(resultado);
+        await MostrarResultadoAsync(resultado, _bitacoraBL,
+            ModulosBitacora.Housekeeping, AccionesBitacora.Cancelar, id);
 
         return resultado.Exito
             ? RedirectToAction(nameof(Detalle), new { id })
@@ -193,15 +211,7 @@ public class HousekeepingController : ControladorBase
         var habitaciones = await _obtenerHabitacionesBL.ObtenerAsync();
         var personal = await _obtenerPersonalBL.ObtenerAsync();
 
-        var opcionesHabitacion = habitaciones
-            .Select(h => new SelectListItem
-            {
-                Value = h.IdHabitacion.ToString(),
-                Text = h.NumeroHabitacion + " · " + h.TipoHabitacion + " (" + h.EstadoHabitacion + ")"
-            })
-            .ToList();
-
-        ViewBag.Habitaciones = new SelectList(opcionesHabitacion, "Value", "Text");
+        ViewBag.Habitaciones = habitaciones.ToList();
         ViewBag.Personal = new SelectList(personal, "IdUsuario", "NombreCompleto");
         ViewBag.TiposTarea = Catalogos.TiposTareaHousekeeping;
     }

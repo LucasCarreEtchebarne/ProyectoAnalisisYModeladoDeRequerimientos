@@ -32,6 +32,6 @@ public class AgregarMesaBL : IAgregarMesaBL
         }
 
         var id = await _agregarDA.AgregarAsync(mesa);
-        return ResultadoOperacion.Ok(Mensajes.MesaRegistrada, id);
+        return ResultadoOperacion.Ok(string.Format(Mensajes.MesaRegistrada, mesa.NumeroMesa), id);
     }
 }

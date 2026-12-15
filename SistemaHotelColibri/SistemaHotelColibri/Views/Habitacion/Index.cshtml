@@ -12,7 +12,10 @@
         <h1>Habitaciones</h1>
         <p>Consulta de habitaciones registradas y su estado actual.</p>
     </div>
-    <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-lg"></i> Nueva habitación</a>
+    @if (User.IsInRole(Roles.Administrador))
+    {
+        <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-lg"></i> Nueva habitación</a>
+    }
 </div>
 
 <partial name="_TarjetasResumen" model="(List<TarjetaResumenViewModel>)ViewBag.Resumen" />
@@ -90,13 +93,16 @@
                         </td>
                         <td class="text-end text-nowrap">
                             <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@h.IdHabitacion" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@h.IdHabitacion" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
-                            @if (h.EstadoHabitacion != Estados.Habitacion.Inactiva)
+                            @if (User.IsInRole(Roles.Administrador))
+                            {
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@h.IdHabitacion" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
+                            }
+                            @if (User.IsInRole(Roles.Administrador) && h.EstadoHabitacion != Estados.Habitacion.Inactiva)
                             {
                                 <form asp-action="Eliminar" asp-route-id="@h.IdHabitacion" method="post" class="d-inline"
                                       data-confirmar="¿Desea inactivar la habitación «@h.NumeroHabitacion»? Dejará de estar disponible para reservas."
                                       data-confirmar-boton="Inactivar">
-                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Inactivar" aria-label="Inactivar"><i class="bi bi-slash-circle"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Inactivar" aria-label="Inactivar"><i class="bi bi-slash-circle" aria-hidden="true"></i> Inactivar</button>
                                 </form>
                             }
                         </td>

@@ -1,6 +1,9 @@
 ﻿using SistemaHotelColibri.Abstract.Interfaces.DataAccess.TareasHousekeeping;
 using SistemaHotelColibri.DataAccess.TareasHousekeeping;
+using Anthropic;
 using Microsoft.AspNetCore.Identity;
+using SistemaHotelColibri.Abstract.Interfaces.DataAccess.ConsultasIa;
+using SistemaHotelColibri.DataAccess.ConsultasIa;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,6 +12,8 @@ using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Correo;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Eventos;
 using SistemaHotelColibri.DataAccess.Eventos;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Habitaciones;
+using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Bitacoras;
+using SistemaHotelColibri.DataAccess.Bitacoras;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Inventarios;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Menus;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Mesas;
@@ -75,6 +80,22 @@ public static class DependencyInjection
             services.AddScoped<IEnviarCorreoDA, EnviarCorreoRegistroDA>();
         }
 
+        services.Configure<ConfiguracionIa>(configuracion.GetSection(ConfiguracionIa.Seccion));
+        var claveIa = configuracion[ConfiguracionIa.VariableClave];
+        if (!string.IsNullOrWhiteSpace(claveIa))
+        {
+            services.AddSingleton(new AnthropicClient { ApiKey = claveIa });
+            services.AddScoped<IGenerarRespuestaIaDA, GenerarRespuestaIaDA>();
+        }
+        else
+        {
+            services.AddScoped<IGenerarRespuestaIaDA, GenerarRespuestaIaNoConfiguradaDA>();
+        }
+
+        services.AddScoped<IRegistrarConsultaIaDA, RegistrarConsultaIaDA>();
+        services.AddScoped<IObtenerConsultaIaDA, ObtenerConsultaIaDA>();
+        services.AddScoped<IObtenerUsoRecetasDA, ObtenerUsoRecetasDA>();
+
         services.AddScoped<IAgregarInventarioDA, AgregarInventarioDA>();
         services.AddScoped<IExisteNombreInventarioDA, ExisteNombreInventarioDA>();
         services.AddScoped<IAgregarMenuDA, AgregarMenuDA>();
@@ -82,12 +103,19 @@ public static class DependencyInjection
         services.AddScoped<IObtenerMenuPorIdDA, ObtenerMenuPorIdDA>();
         services.AddScoped<IEditarMenuDA, EditarMenuDA>();
         services.AddScoped<IEliminarMenuDA, EliminarMenuDA>();
+        services.AddScoped<IObtenerRecetaDA, ObtenerRecetaDA>();
+                services.AddScoped<IObtenerOpcionesRecetaDA, ObtenerOpcionesRecetaDA>();
+                services.AddScoped<IGuardarRecetaDA, GuardarRecetaDA>();
         services.AddScoped<IExisteNombreMenuDA, ExisteNombreMenuDA>();
         services.AddScoped<IObtenerInventarioDA, ObtenerInventarioDA>();
         services.AddScoped<IObtenerInventarioPorIdDA, ObtenerInventarioPorIdDA>();
         services.AddScoped<IEditarInventarioDA, EditarInventarioDA>();
         services.AddScoped<IEliminarInventarioDA, EliminarInventarioDA>();
         services.AddScoped<IObtenerAlertasInventarioDA, ObtenerAlertasInventarioDA>();
+        services.AddScoped<IObtenerMovimientosInventarioDA, ObtenerMovimientosInventarioDA>();
+        services.AddScoped<IRegistrarBitacoraDA, RegistrarBitacoraDA>();
+        services.AddScoped<IObtenerBitacoraDA, ObtenerBitacoraDA>();
+        services.AddScoped<IObtenerBitacoraPorIdDA, ObtenerBitacoraPorIdDA>();
         services.AddScoped<IObtenerCategoriaInventarioDA, ObtenerCategoriaInventarioDA>();
 
         services.AddScoped<IAgregarMesaDA, AgregarMesaDA>();
@@ -134,6 +162,9 @@ public static class DependencyInjection
         services.AddScoped<IObtenerReservaPorIdDA, ObtenerReservaPorIdDA>();
         services.AddScoped<IEditarReservaDA, EditarReservaDA>();
         services.AddScoped<IEliminarReservaDA, EliminarReservaDA>();
+        services.AddScoped<ICheckInReservaDA, CheckInReservaDA>();
+        services.AddScoped<ICheckOutReservaDA, CheckOutReservaDA>();
+        services.AddScoped<ICheckOutAutomaticoReservaDA, CheckOutAutomaticoReservaDA>();
         services.AddScoped<IHabitacionDisponibleReservaDA, HabitacionDisponibleReservaDA>();
         services.AddScoped<IObtenerOpcionesReservaDA, ObtenerOpcionesReservaDA>();
 
@@ -175,6 +206,7 @@ public static class DependencyInjection
         services.AddScoped<IObtenerFacturaDA, ObtenerFacturaDA>();
         services.AddScoped<IObtenerFacturaPorIdDA, ObtenerFacturaPorIdDA>();
         services.AddScoped<IObtenerReservaFacturableDA, ObtenerReservaFacturableDA>();
+        services.AddScoped<IObtenerEventoFacturableDA, ObtenerEventoFacturableDA>();
         services.AddScoped<IObtenerPedidoFacturableDA, ObtenerPedidoFacturableDA>();
         services.AddScoped<IRegistrarFacturaDA, RegistrarFacturaDA>();
         services.AddScoped<IAnularFacturaDA, AnularFacturaDA>();

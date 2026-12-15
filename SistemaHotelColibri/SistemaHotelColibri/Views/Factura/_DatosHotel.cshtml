@@ -1,0 +1,8 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuracion
+@{
+    var hotel = Configuracion.GetSection("Hotel");
+}
+<div class="factura-hotel texto-suave small">
+    <strong>@hotel["Nombre"]</strong> · Cédula jurídica: @hotel["CedulaJuridica"]<br />
+    @hotel["Direccion"] · Tel. @hotel["Telefono"]
+</div>

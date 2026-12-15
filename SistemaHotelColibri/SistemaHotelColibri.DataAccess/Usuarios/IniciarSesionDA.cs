@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.DataAccess.Usuarios;
 using SistemaHotelColibri.Abstract.Modelos.Usuarios;
@@ -44,7 +44,7 @@ public class IniciarSesionDA : IIniciarSesionDA
             return ResultadoInicioSesion.Inactivo;
         }
 
-        usuario.FechaUltimoAcceso = DateTime.Now;
+        usuario.FechaUltimoAcceso = HoraCostaRica.Ahora;
         await _gestorUsuarios.UpdateAsync(usuario);
         await _gestorSesion.SignInAsync(usuario, recordar);
 
