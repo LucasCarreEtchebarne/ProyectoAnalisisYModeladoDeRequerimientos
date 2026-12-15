@@ -45,7 +45,7 @@ public class ValidadorPedidoBL : IValidadorPedidoBL
 
         if (pedido.Detalles.Count == 0)
         {
-            return "Agregá al menos un producto al pedido.";
+            return "Agregue al menos un producto al pedido.";
         }
 
         if (pedido.Detalles.Any(detalle => detalle.IdProductoMenu <= 0 || detalle.Cantidad <= 0))
@@ -107,7 +107,7 @@ public class ValidadorPedidoBL : IValidadorPedidoBL
                 {
                     if (pedido.IdMesa is not > 0)
                     {
-                        return "Seleccioná una mesa para el pedido.";
+                        return "Seleccione una mesa para el pedido.";
                     }
 
                     var mesa = await _obtenerMesaDA.ObtenerPorIdAsync(pedido.IdMesa.Value);
@@ -147,7 +147,7 @@ public class ValidadorPedidoBL : IValidadorPedidoBL
                 return null;
 
             default:
-                return "Seleccioná un tipo de pedido válido.";
+                return "Seleccione un tipo de pedido válido.";
         }
     }
 }

@@ -57,12 +57,15 @@ public class HomeController : ControladorBase
                 (await _habitacionBL.ObtenerAsync(new FiltroListado { Estado = estado, TamanoPagina = 1 })).TotalRegistros;
 
             var total = $"de {await ContarHabitaciones(Estados.Habitacion.Activas)} habitaciones";
-            var reservadasHoy = (await _ocupacionBL.ObtenerAsync()).Values.Count(o => o.Estado == OcupacionHabitacionDto.Reservada);
+            // Ocupadas y reservadas salen de la reserva activa de cada habitación, no del campo de la habitación.
+            var ocupacion = await _ocupacionBL.ObtenerAsync();
+            var reservadasHoy = ocupacion.Values.Count(o => o.Estado == OcupacionHabitacionDto.Reservada);
+            var ocupadas = ocupacion.Values.Count(o => o.Estado == OcupacionHabitacionDto.Hospedada);
             var disponibles = Math.Max(0, await ContarHabitaciones(Estados.Habitacion.Disponible) - reservadasHoy);
             modelo.Tarjetas.Add(Tarjeta("Habitaciones disponibles", disponibles,
                 "bi-door-open", "verde", "Habitacion", Estados.Habitacion.Disponible,
                 reservadasHoy > 0 ? $"{total} · {reservadasHoy} reservada(s) hoy" : total));
-            modelo.Tarjetas.Add(Tarjeta("Ocupadas", await ContarHabitaciones(Estados.Habitacion.Ocupada),
+            modelo.Tarjetas.Add(Tarjeta("Ocupadas", ocupadas,
                 "bi-person-fill", "coral", "Habitacion", Estados.Habitacion.Ocupada, total));
             modelo.Tarjetas.Add(Tarjeta("En limpieza", await ContarHabitaciones(Estados.Habitacion.Limpieza),
                 "bi-stars", "cielo", "Habitacion", Estados.Habitacion.Limpieza, "habitaciones"));
@@ -80,7 +83,7 @@ public class HomeController : ControladorBase
                 .OrderBy(r => r.NumeroHabitacion)
                 .ToList();
             modelo.Salidas = reservas
-                .Where(r => r.EstadoReserva == Estados.Reserva.CheckIn && r.FechaSalida <= hoy)
+                .Where(r => r.EstadoReserva == Estados.Reserva.CheckIn && r.FechaSalida == hoy)
                 .OrderBy(r => r.FechaSalida)
                 .ThenBy(r => r.NumeroHabitacion)
                 .ToList();
@@ -154,6 +157,17 @@ public class HomeController : ControladorBase
     public IActionResult Error()
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    }
+
+    // Página para los códigos de error (404 y demás), con el diseño del sistema.
+    // Program.cs la usa con UseStatusCodePagesWithReExecute("/Home/Estado/{0}").
+    [AllowAnonymous]
+    [IgnoreAntiforgeryToken]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Estado(int id)
+    {
+        Response.StatusCode = id is >= 400 and < 600 ? id : 404;
+        return View("Estado", Response.StatusCode);
     }
 
     private bool TieneRol(string roles) => roles.Split(',').Any(User.IsInRole);

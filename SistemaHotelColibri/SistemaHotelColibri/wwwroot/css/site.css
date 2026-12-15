@@ -158,14 +158,35 @@ h1, h2, h3, h4, h5, h6 { color: var(--color-titulo); font-weight: 700; }
     }
 }
 
-.sidebar::-webkit-scrollbar { width: 6px; }
-.sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .15); border-radius: 6px; }
+/* Barra para bajar en el menú, visible para que se note que hay más opciones abajo. */
+.sidebar { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .35) transparent; }
+.sidebar::-webkit-scrollbar { width: 8px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .35); border-radius: 8px; }
+
+.sidebar-mas {
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    width: 100%;
+    padding: 1.4rem 0 .6rem;
+    border: 0;
+    background: linear-gradient(180deg, rgba(15, 61, 46, 0), var(--color-marca) 55%);
+    color: #fff;
+    font-size: .8rem;
+    font-weight: 700;
+}
+.sidebar-mas i { animation: sidebar-mas-salto 1.4s ease-in-out infinite; }
+@keyframes sidebar-mas-salto { 50% { transform: translateY(3px); } }
 
 .sidebar-marca {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1.4rem 1.25rem 1.1rem;
+    padding: 1rem 1.1rem .6rem;
 }
 
 .sidebar-logo {
@@ -186,7 +207,7 @@ h1, h2, h3, h4, h5, h6 { color: var(--color-titulo); font-weight: 700; }
     background: #fff;
     box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
 }
-.sidebar-logo-imagen img { max-width: 100%; height: 64px; object-fit: contain; }
+.sidebar-logo-imagen img { max-width: 100%; height: 52px; object-fit: contain; }
 
 .sidebar-logo small {
     font-size: .68rem;
@@ -196,10 +217,10 @@ h1, h2, h3, h4, h5, h6 { color: var(--color-titulo); font-weight: 700; }
     color: #8fb8a6;
 }
 
-.sidebar-nav { padding: .5rem .85rem 1rem; display: flex; flex-direction: column; gap: 3px; }
+.sidebar-nav { padding: .25rem .85rem 1rem; display: flex; flex-direction: column; gap: 1px; }
 
 .sidebar-seccion {
-    margin: 1.1rem .6rem .4rem;
+    margin: .75rem .6rem .25rem;
     font-size: .68rem;
     font-weight: 700;
     letter-spacing: .09em;
@@ -211,8 +232,8 @@ h1, h2, h3, h4, h5, h6 { color: var(--color-titulo); font-weight: 700; }
     position: relative;
     display: flex;
     align-items: center;
-    gap: .75rem;
-    padding: .5rem .7rem;
+    gap: .7rem;
+    padding: .3rem .7rem;
     border-radius: 10px;
     color: #d3e6dd;
     text-decoration: none;
@@ -223,9 +244,9 @@ h1, h2, h3, h4, h5, h6 { color: var(--color-titulo); font-weight: 700; }
 .sidebar-link i {
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
     background: rgba(255, 255, 255, .06);
     font-size: 1rem;
     flex-shrink: 0;
@@ -1100,6 +1121,25 @@ section .pos-cuenta-total { margin: 0; }
     overflow: hidden;
     clip: rect(0 0 0 0);
 }
+
+/* ---------- Páginas de error (404 y otras) ---------- */
+.pagina-estado { max-width: 560px; margin: 2rem auto; text-align: center; }
+.pagina-estado-codigo { font-size: 5rem; font-weight: 800; line-height: 1; color: var(--color-acento-suave); letter-spacing: -.04em; }
+.pagina-estado-icono {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: -1.5rem auto 1rem;
+    border-radius: 50%;
+    background: var(--color-acento);
+    color: #fff;
+    font-size: 2rem;
+    box-shadow: 0 10px 24px rgba(15, 118, 110, .25);
+}
+.pagina-estado h1 { font-size: 1.6rem; font-weight: 800; }
+.pagina-estado p { color: var(--color-texto-suave); }
+.cuenta-tarjeta .pagina-estado { margin: 0 auto; }
 
 /* ---------- Reportes ---------- */
 .filtros-reporte { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 1.5rem; }

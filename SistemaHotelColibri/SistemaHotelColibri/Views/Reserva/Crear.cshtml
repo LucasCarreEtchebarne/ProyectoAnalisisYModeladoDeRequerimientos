@@ -171,8 +171,8 @@
                 </div>
                 <h5 class="modal-title mb-2" id="modalGuardarClienteTitulo">¿Guardar la información del cliente?</h5>
                 <p class="mb-0 text-secondary">
-                    Si elegís <strong>Sí</strong>, <span id="nombreClienteNuevo">el cliente</span> queda guardado en <strong>Clientes</strong> para la próxima vez.
-                    Si elegís <strong>No</strong>, la reserva se guarda igual pero el cliente no aparece en la lista de Clientes.
+                    Si elige <strong>Sí</strong>, <span id="nombreClienteNuevo">el cliente</span> queda guardado en <strong>Clientes</strong> para la próxima vez.
+                    Si elige <strong>No</strong>, la reserva se guarda igual pero el cliente no aparece en la lista de Clientes.
                 </p>
             </div>
             <div class="modal-footer justify-content-center border-0 pt-0 pb-4 gap-2">
@@ -225,7 +225,7 @@
             }
             function buscar() {
                 if (!fechasValidas()) {
-                    alert('Elegí una entrada desde hoy y una salida posterior a la entrada.');
+                    alert('Elija una entrada desde hoy y una salida posterior a la entrada.');
                     return;
                 }
                 const gente = parseInt(huespedes.value, 10) || 1;

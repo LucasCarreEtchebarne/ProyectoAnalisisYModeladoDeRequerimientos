@@ -35,7 +35,7 @@ public class ClienteReservaBL : IClienteReservaBL
         var identificacion = datos.Identificacion?.Trim() ?? string.Empty;
         if (identificacion.Length == 0)
         {
-            return ResultadoOperacion.Error("Escribí la identificación del cliente.");
+            return ResultadoOperacion.Error("Escriba la identificación del cliente.");
         }
 
         var existente = (await _buscarBL.BuscarAsync(identificacion, null))

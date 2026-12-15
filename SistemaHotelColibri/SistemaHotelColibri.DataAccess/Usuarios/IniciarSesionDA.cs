@@ -17,6 +17,15 @@ public class IniciarSesionDA : IIniciarSesionDA
         _gestorSesion = gestorSesion;
     }
 
+    public async Task<int?> ObtenerIdUsuarioAsync(string usuarioOCorreo)
+    {
+        var usuario = usuarioOCorreo.Contains('@')
+            ? await _gestorUsuarios.FindByEmailAsync(usuarioOCorreo)
+            : await _gestorUsuarios.FindByNameAsync(usuarioOCorreo);
+
+        return usuario?.Id;
+    }
+
     public async Task<ResultadoInicioSesion> IniciarSesionAsync(string usuarioOCorreo, string contrasena, bool recordar)
     {
         var usuario = usuarioOCorreo.Contains('@')

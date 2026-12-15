@@ -9,7 +9,7 @@ public class PedidoFormViewModel
 {
     public int IdPedido { get; set; }
 
-    [Required(ErrorMessage = "Seleccioná el tipo de pedido.")]
+    [Required(ErrorMessage = "Seleccione el tipo de pedido.")]
     [Display(Name = "Tipo de pedido")]
     public string? TipoPedido { get; set; }
 
@@ -76,7 +76,7 @@ public class PedidoFormViewModel
 
 public class LineaPedidoFormViewModel
 {
-    [Range(1, int.MaxValue, ErrorMessage = "Seleccioná un producto en cada línea.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Seleccione un producto en cada línea.")]
     public int IdProductoMenu { get; set; }
 
     [Range(1, int.MaxValue, ErrorMessage = "La cantidad debe ser mayor a cero.")]
