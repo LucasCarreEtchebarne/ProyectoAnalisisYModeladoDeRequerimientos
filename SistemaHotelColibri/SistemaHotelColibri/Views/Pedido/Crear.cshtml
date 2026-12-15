@@ -8,7 +8,7 @@
 <div class="encabezado-pagina">
     <div>
         <h1>@ViewData["Title"]</h1>
-        <p>Seleccioná el tipo de pedido y agregá los productos.</p>
+        <p>Seleccione el tipo de pedido y agregue los productos.</p>
     </div>
 </div>
 
@@ -19,7 +19,7 @@
         <div class="col-md-6">
             <label asp-for="TipoPedido" class="form-label"></label>
             <select asp-for="TipoPedido" class="form-select" required>
-                <option value="">Seleccioná el tipo</option>
+                <option value="">Seleccione el tipo</option>
                 <option value="@Catalogos.TipoPedido.Mesa">Mesa</option>
                 <option value="@Catalogos.TipoPedido.Habitacion">Habitación</option>
                 <option value="@Catalogos.TipoPedido.Llevar">Para llevar</option>
@@ -29,14 +29,14 @@
         <div class="col-md-6" id="campoMesa">
             <label asp-for="IdMesa" class="form-label"></label>
             <select asp-for="IdMesa" asp-items="Model.Mesas" class="form-select">
-                <option value="">Seleccioná la mesa</option>
+                <option value="">Seleccione la mesa</option>
             </select>
         </div>
 
         <div class="col-md-6" id="campoReserva">
             <label asp-for="IdReserva" class="form-label"></label>
             <select asp-for="IdReserva" asp-items="Model.Reservas" class="form-select">
-                <option value="">Seleccioná la reserva</option>
+                <option value="">Seleccione la reserva</option>
             </select>
         </div>
 
@@ -68,7 +68,7 @@
                     <label asp-for="Detalles[i].IdProductoMenu" class="form-label">Producto</label>
                     <select asp-for="Detalles[i].IdProductoMenu" asp-items="Model.Productos"
                             class="form-select" data-producto required>
-                        <option value="">Seleccioná un producto</option>
+                        <option value="">Seleccione un producto</option>
                     </select>
                 </div>
 

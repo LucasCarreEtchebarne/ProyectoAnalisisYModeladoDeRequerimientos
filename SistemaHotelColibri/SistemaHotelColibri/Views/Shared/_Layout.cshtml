@@ -101,9 +101,13 @@
                     </a>
                 }
 
+                @if (TieneRol(Roles.AccesoFacturacion) || TieneRol(Roles.AccesoReportes))
+                {
+                    <div class="sidebar-seccion">Gestión</div>
+                }
+
                 @if (TieneRol(Roles.AccesoFacturacion))
                 {
-                    <div class="sidebar-seccion">Facturación</div>
                     <a class="sidebar-link @Activo("Factura")" asp-controller="Factura" asp-action="Index">
                         <i class="bi bi-receipt"></i> Facturas y pagos
                     </a>
@@ -111,7 +115,6 @@
 
                 @if (TieneRol(Roles.AccesoReportes))
                 {
-                    <div class="sidebar-seccion">Reportes</div>
                     <a class="sidebar-link @Activo("Reporte")" asp-controller="Reporte" asp-action="Index">
                         <i class="bi bi-bar-chart-line"></i> Reportes
                     </a>
@@ -122,10 +125,7 @@
                     <a class="sidebar-link @Activo("AsistenteIa")" asp-controller="AsistenteIa" asp-action="Index">
                         <i class="bi bi-stars"></i> Asistente IA
                     </a>
-                }
 
-                @if (User.IsInRole(Roles.Administrador))
-                {
                     <div class="sidebar-seccion">Administración</div>
                     <a class="sidebar-link @Activo("Usuario")" asp-controller="Usuario" asp-action="Index">
                         <i class="bi bi-person-gear"></i> Usuarios
@@ -136,21 +136,9 @@
                 }
             </nav>
 
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-                <div class="sidebar-usuario">
-                    <div class="sidebar-usuario-acciones">
-                        <a class="sidebar-link" asp-controller="Cuenta" asp-action="CambiarContrasena">
-                            <i class="bi bi-key"></i> Cambiar contraseña
-                        </a>
-                        <form asp-controller="Cuenta" asp-action="CerrarSesion" method="post">
-                            <button type="submit" class="sidebar-link w-100 border-0 bg-transparent text-start">
-                                <i class="bi bi-box-arrow-right"></i> Cerrar sesión
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            }
+            <button type="button" class="sidebar-mas d-none" id="sidebarMas" aria-label="Ver más opciones del menú">
+                Más opciones <i class="bi bi-chevron-down"></i>
+            </button>
         </aside>
 
         <div class="contenido">

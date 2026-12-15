@@ -59,7 +59,7 @@ public class ReservaFormViewModel : IValidatableObject
         {
             if (IdCliente is not > 0)
             {
-                yield return new ValidationResult("Seleccioná un cliente o elegí «Cliente nuevo».", [nameof(IdCliente)]);
+                yield return new ValidationResult("Seleccione un cliente o elija «Cliente nuevo».", [nameof(IdCliente)]);
             }
 
             yield break;
@@ -67,17 +67,17 @@ public class ReservaFormViewModel : IValidatableObject
 
         if (string.IsNullOrWhiteSpace(ClienteIdentificacion))
         {
-            yield return new ValidationResult("Escribí la identificación del cliente.", [nameof(ClienteIdentificacion)]);
+            yield return new ValidationResult("Escriba la identificación del cliente.", [nameof(ClienteIdentificacion)]);
         }
 
         if (string.IsNullOrWhiteSpace(ClienteNombre))
         {
-            yield return new ValidationResult("Escribí el nombre del cliente.", [nameof(ClienteNombre)]);
+            yield return new ValidationResult("Escriba el nombre del cliente.", [nameof(ClienteNombre)]);
         }
 
         if (string.IsNullOrWhiteSpace(ClientePrimerApellido))
         {
-            yield return new ValidationResult("Escribí el primer apellido del cliente.", [nameof(ClientePrimerApellido)]);
+            yield return new ValidationResult("Escriba el primer apellido del cliente.", [nameof(ClientePrimerApellido)]);
         }
     }
 

@@ -51,4 +51,7 @@ public static class AccionesBitacora
     public const string Generar = "Generar reporte";
     public const string Exportar = "Exportar reporte";
     public const string AnalizarIa = "Generar análisis IA";
+    public const string IniciarSesion = "Iniciar sesión";
+    public const string CerrarSesion = "Cerrar sesión";
+    public const string InicioSesionFallido = "Inicio de sesión fallido";
 }

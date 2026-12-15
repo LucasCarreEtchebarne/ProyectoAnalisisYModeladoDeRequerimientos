@@ -16,13 +16,13 @@ internal static class UsoHabitacion
         if (reserva != null)
         {
             return $"No se puede inactivar: tiene la reserva #{reserva.IdReserva} de {reserva.NombreCliente} " +
-                   $"({reserva.FechaEntrada:dd/MM} al {reserva.FechaSalida:dd/MM}). Cancelala o cambiala de habitación primero.";
+                   $"({reserva.FechaEntrada:dd/MM} al {reserva.FechaSalida:dd/MM}). Cancélela o cámbiela de habitación primero.";
         }
 
         var cuenta = (await pedidosDA.ObtenerAsync()).FirstOrDefault(p => p.IdHabitacion == idHabitacion);
         if (cuenta != null)
         {
-            return $"No se puede inactivar: tiene la cuenta abierta del pedido #{cuenta.IdPedido}. Cobrala o cerrala primero.";
+            return $"No se puede inactivar: tiene la cuenta abierta del pedido #{cuenta.IdPedido}. Cóbrela o ciérrela primero.";
         }
 
         return null;

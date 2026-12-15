@@ -129,7 +129,7 @@ public class CobroViewModel
     [Display(Name = "Cliente")]
     public int? IdCliente { get; set; }
 
-    [Required(ErrorMessage = "Elegí el método de pago.")]
+    [Required(ErrorMessage = "Elija el método de pago.")]
     [Display(Name = "Método de pago")]
     public string MetodoPago { get; set; } = Facturacion.MetodoPago.Efectivo;
 
@@ -141,7 +141,7 @@ public class CobroViewModel
     public string? TipoTarjeta { get; set; }
 
     [Display(Name = "Últimos 4 dígitos")]
-    [RegularExpression("^[0-9]{4}$", ErrorMessage = "Escribí solo los últimos 4 dígitos.")]
+    [RegularExpression("^[0-9]{4}$", ErrorMessage = "Escriba solo los últimos 4 dígitos.")]
     public string? UltimosCuatroDigitos { get; set; }
 
     [Display(Name = "Número de comprobante")]

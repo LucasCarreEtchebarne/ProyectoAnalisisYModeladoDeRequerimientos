@@ -119,7 +119,7 @@ public class SalonController : ControladorBase
                         Cuenta = cuenta,
                         Nota = oc?.ReservaActual?.NombreCliente,
                         Estado = cuenta != null ? "en-uso"
-                            : oc?.Estado == OcupacionHabitacionDto.Hospedada || habitacion.EstadoHabitacion == Estados.Habitacion.Ocupada ? "hospedada"
+                            : oc?.Estado == OcupacionHabitacionDto.Hospedada ? "hospedada"
                             : oc?.Estado == OcupacionHabitacionDto.Reservada ? "reservada"
                             : "libre"
                     };
@@ -282,7 +282,7 @@ public class SalonController : ControladorBase
         var destino = await ResolverAsync(tipo, id);
         if (destino?.Cuenta == null)
         {
-            MensajeError("Agregá un producto antes de escribir una nota.");
+            MensajeError("Agregue un producto antes de escribir una nota.");
         }
         else
         {
@@ -356,7 +356,7 @@ public class SalonController : ControladorBase
             }
             else
             {
-                MensajeError($"La factura se generó pero el pago no se registró: {pago.Mensaje} Registralo desde Facturación.");
+                MensajeError($"La factura se generó pero el pago no se registró: {pago.Mensaje} Regístrelo desde Facturación.");
             }
 
             return RedirectToAction(nameof(Factura), new { id = factura.IdGenerado });
@@ -389,7 +389,7 @@ public class SalonController : ControladorBase
     {
         if (!Facturacion.MetodoPago.Todos.Contains(modelo.MetodoPago))
         {
-            return "Elegí un método de pago válido.";
+            return "Elija un método de pago válido.";
         }
 
         return modelo.MetodoPago switch
@@ -397,11 +397,11 @@ public class SalonController : ControladorBase
             Facturacion.MetodoPago.Efectivo when modelo.MontoRecibido is not { } recibido || recibido < total =>
                 $"El efectivo recibido debe cubrir el total de {Formato.Colones(total)}.",
             Facturacion.MetodoPago.Tarjeta when modelo.TipoTarjeta == null || !Facturacion.TiposTarjeta.Contains(modelo.TipoTarjeta) =>
-                "Elegí el tipo de tarjeta.",
+                "Elija el tipo de tarjeta.",
             Facturacion.MetodoPago.Tarjeta when modelo.UltimosCuatroDigitos is not { Length: 4 } digitos || !digitos.All(char.IsAsciiDigit) =>
-                "Escribí los últimos 4 dígitos de la tarjeta.",
+                "Escriba los últimos 4 dígitos de la tarjeta.",
             Facturacion.MetodoPago.Sinpe or Facturacion.MetodoPago.Transferencia when string.IsNullOrWhiteSpace(modelo.NumeroReferencia) =>
-                "Escribí el número de comprobante.",
+                "Escriba el número de comprobante.",
             _ => null
         };
     }
@@ -483,7 +483,7 @@ public class SalonController : ControladorBase
                 {
                     if (id == 0)
                     {
-                        return new Destino(Llevar, 0, "Nuevo pedido para llevar", "Tocá un producto para empezar el pedido", null);
+                        return new Destino(Llevar, 0, "Nuevo pedido para llevar", "Toque un producto para empezar el pedido", null);
                     }
 
                     var cuenta = abiertas.FirstOrDefault(p => p.TipoPedido == Llevar && p.IdPedido == id);
