@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
+using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Bitacoras;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Usuarios;
 using SistemaHotelColibri.Abstract.Modelos.Usuarios;
 using SistemaHotelColibri.ViewModels.Cuenta;
@@ -14,14 +15,17 @@ public class CuentaController : ControladorBase
     private readonly ICambiarContrasenaBL _cambiarContrasenaBL;
     private readonly IRecuperarContrasenaBL _recuperarContrasenaBL;
     private readonly ILogger<CuentaController> _registro;
+    private readonly IRegistrarBitacoraBL _bitacoraBL;
 
     public CuentaController(
         IIniciarSesionBL iniciarSesionBL,
         ICerrarSesionBL cerrarSesionBL,
         ICambiarContrasenaBL cambiarContrasenaBL,
         IRecuperarContrasenaBL recuperarContrasenaBL,
-        ILogger<CuentaController> registro)
+        ILogger<CuentaController> registro,
+        IRegistrarBitacoraBL bitacoraBL)
     {
+        _bitacoraBL = bitacoraBL;
         _iniciarSesionBL = iniciarSesionBL;
         _cerrarSesionBL = cerrarSesionBL;
         _cambiarContrasenaBL = cambiarContrasenaBL;
@@ -82,6 +86,20 @@ public class CuentaController : ControladorBase
     [HttpPost]
     public async Task<IActionResult> CerrarSesion()
     {
+        // USR-005: el cierre de sesión queda en la bitácora (se registra antes de salir, mientras se sabe quién es).
+        if (IdUsuarioActual > 0)
+        {
+            try
+            {
+                await _bitacoraBL.RegistrarAsync(IdUsuarioActual, ModulosBitacora.Usuarios, AccionesBitacora.CerrarSesion,
+                    IdUsuarioActual, "Cerró sesión en el sistema.");
+            }
+            catch (Exception error)
+            {
+                _registro.LogWarning(error, "No se pudo registrar el cierre de sesión en la bitácora.");
+            }
+        }
+
         await _cerrarSesionBL.CerrarSesionAsync();
         MensajeExito(Mensajes.SesionCerrada);
         return RedirectToAction(nameof(IniciarSesion));

@@ -36,6 +36,7 @@ builder.Services.AddControllersWithViews(opciones =>
     opciones.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     opciones.Filters.Add(new AuthorizeFilter(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build()));
     opciones.Filters.Add<RequiereCambioContrasenaFiltro>();
+    opciones.Filters.Add<SincronizarEstadiasFiltro>();
 });
 
 var app = builder.Build();
@@ -62,6 +63,9 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedUICultures = [cultura],
     RequestCultureProviders = []
 });
+
+// Las direcciones que no existen (404) y otros códigos de error muestran una página con el diseño del sistema.
+app.UseStatusCodePagesWithReExecute("/Home/Estado/{0}");
 
 app.UseHttpsRedirection();
 app.UseRouting();

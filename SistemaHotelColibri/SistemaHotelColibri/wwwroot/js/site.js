@@ -1,3 +1,25 @@
+// Menú lateral: si hay opciones más abajo de lo que se ve, muestra "Más opciones" para bajar hasta ellas.
+(function () {
+    const menu = document.getElementById('menuLateral');
+    const boton = document.getElementById('sidebarMas');
+    if (!menu || !boton) return;
+
+    function revisar() {
+        const quedaAbajo = menu.scrollHeight - menu.clientHeight - menu.scrollTop > 24;
+        boton.classList.toggle('d-none', !quedaAbajo);
+    }
+
+    boton.addEventListener('click', function () {
+        menu.scrollTo({ top: menu.scrollHeight, behavior: 'smooth' });
+    });
+    menu.addEventListener('scroll', revisar, { passive: true });
+    window.addEventListener('resize', revisar);
+
+    // La opción de la página actual siempre queda a la vista.
+    menu.querySelector('.sidebar-link.active')?.scrollIntoView({ block: 'nearest' });
+    revisar();
+})();
+
 // Los mensajes de éxito se cierran solos después de 5 segundos
 document.querySelectorAll('.alert-success.alert-dismissible').forEach(function (alerta) {
     setTimeout(function () {

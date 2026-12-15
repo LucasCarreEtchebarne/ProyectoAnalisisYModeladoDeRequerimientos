@@ -14,7 +14,7 @@
 <div class="encabezado-pagina">
     <div>
         <h1>Pedidos</h1>
-        <p>Tocá una mesa, una habitación o un pedido para llevar para agregar productos a su cuenta.</p>
+        <p>Toque una mesa, una habitación o un pedido para llevar para agregar productos a su cuenta.</p>
     </div>
     <a class="btn btn-primary" asp-action="Cuenta" asp-route-tipo="@Catalogos.TipoPedido.Llevar" asp-route-id="0">
         <i class="bi bi-bag-plus"></i> Nuevo para llevar
@@ -52,7 +52,7 @@
         <div class="tab-pane fade @(Model.Vista == SalonViewModel.VistaMesas ? "show active" : "")" id="vista-@SalonViewModel.VistaMesas" role="tabpanel">
             @if (Model.Mesas.Count == 0)
             {
-                <div class="vacio"><i class="bi bi-grid-3x3-gap"></i><span>No hay mesas activas. Agregalas desde el módulo de Mesas.</span></div>
+                <div class="vacio"><i class="bi bi-grid-3x3-gap"></i><span>No hay mesas activas. Agréguelas desde el módulo de Mesas.</span></div>
             }
             <div class="salon">
                 @foreach (var cuadro in Model.Mesas)

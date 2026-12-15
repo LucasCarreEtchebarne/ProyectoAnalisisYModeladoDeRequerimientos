@@ -19,7 +19,7 @@
         <a class="btn btn-outline-secondary btn-volver" asp-action="Cuenta" asp-route-tipo="@Model.Tipo" asp-route-id="@Model.Id" title="Volver a la cuenta" aria-label="Volver a la cuenta"><i class="bi bi-arrow-left"></i></a>
         <div>
             <h1>Cobrar · @Model.Titulo</h1>
-            <p>Revisá la cuenta, elegí cómo paga el cliente y se genera la factura.</p>
+            <p>Revise la cuenta, elija cómo paga el cliente y se genera la factura.</p>
         </div>
     </div>
 </div>
@@ -71,7 +71,7 @@
             @if (Model.Tipo == Catalogos.TipoPedido.Habitacion && cuenta.IdReserva != null)
             {
                 <p class="texto-suave mt-3 mb-0">
-                    <i class="bi bi-info-circle"></i> Si el huésped prefiere, dejá la cuenta abierta: en Facturación se puede sumar a la factura del hospedaje.
+                    <i class="bi bi-info-circle"></i> Si el huésped prefiere, deje la cuenta abierta: en Facturación se puede sumar a la factura del hospedaje.
                 </p>
             }
         </section>
@@ -123,7 +123,7 @@
                     <div class="col-sm-6">
                         <label asp-for="TipoTarjeta" class="form-label"></label>
                         <select asp-for="TipoTarjeta" class="form-select" asp-items="@(new SelectList(Facturacion.TiposTarjeta))">
-                            <option value="">Elegí una</option>
+                            <option value="">Elija una</option>
                         </select>
                     </div>
                     <div class="col-sm-6">
