@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Habitaciones;
@@ -174,7 +174,7 @@ public class HabitacionController : ControladorBase
         }
 
         ViewBag.TiposHabitacion = Catalogos.TiposHabitacion;
-        ViewBag.EstadosHabitacion = Estados.Habitacion.Todos;
+        ViewBag.EstadosHabitacion = Estados.Habitacion.Editables;
         return View(HabitacionFormViewModel.DesdeDto(habitacion));
     }
 
@@ -187,7 +187,7 @@ public class HabitacionController : ControladorBase
         if (!ModelState.IsValid)
         {
             ViewBag.TiposHabitacion = Catalogos.TiposHabitacion;
-            ViewBag.EstadosHabitacion = Estados.Habitacion.Todos;
+            ViewBag.EstadosHabitacion = Estados.Habitacion.Editables;
             return View(modelo);
         }
 
@@ -198,7 +198,7 @@ public class HabitacionController : ControladorBase
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
             ViewBag.TiposHabitacion = Catalogos.TiposHabitacion;
-            ViewBag.EstadosHabitacion = Estados.Habitacion.Todos;
+            ViewBag.EstadosHabitacion = Estados.Habitacion.Editables;
             return View(modelo);
         }
 
