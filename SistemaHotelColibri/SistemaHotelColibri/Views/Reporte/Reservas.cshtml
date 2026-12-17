@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Reportes
+﻿@using SistemaHotelColibri.Abstract.Modelos.Reportes
 @using SistemaHotelColibri.ViewModels.Reportes
 @model ReporteReservasDto
 @{
@@ -7,9 +7,12 @@
 }
 
 <div class="encabezado-pagina">
-    <div>
-        <h1>Reservas</h1>
-        <p>REP-005 · Entradas del @Formato.Fecha(Model.Desde) al @Formato.Fecha(Model.Hasta)</p>
+    <div class="d-flex align-items-center gap-3">
+        <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
+        <div>
+            <h1>Reservas</h1>
+            <p>REP-005 · Entradas del @Formato.Fecha(Model.Desde) al @Formato.Fecha(Model.Hasta)</p>
+        </div>
     </div>
     <partial name="_Exportar" />
 </div>
@@ -83,7 +86,7 @@
                         {
                             <tr class="@(r.EstadoReserva == Estados.Reserva.Cancelada ? "fila-inactiva" : "")">
                                 <td>
-                                    <a class="fw-semibold text-decoration-none" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@r.IdReserva">@r.NombreCliente</a>
+                                    <a class="fw-semibold text-decoration-none" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@Codigos.Reserva(r.IdReserva)">@r.NombreCliente</a>
                                     <div class="texto-suave">@r.IdentificacionCliente · @r.CantidadHuespedes huésped(es)</div>
                                 </td>
                                 <td>@r.NumeroHabitacion <span class="texto-suave">@r.TipoHabitacion</span></td>

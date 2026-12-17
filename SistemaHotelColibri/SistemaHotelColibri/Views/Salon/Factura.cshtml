@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Facturas
+﻿@using SistemaHotelColibri.Abstract.Modelos.Facturas
 @model FacturaDto
 @{
     ViewData["Title"] = $"Factura {Model.NumeroFactura}";
@@ -14,7 +14,7 @@
         <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
         @if (puedeVerFacturacion)
         {
-            <a class="btn btn-outline-secondary" asp-controller="Factura" asp-action="Detalle" asp-route-id="@Model.IdFactura"><i class="bi bi-cash-coin"></i> Ver en Facturación</a>
+            <a class="btn btn-outline-secondary" asp-controller="Factura" asp-action="Detalle" asp-route-id="@Codigos.Factura(Model.IdFactura)"><i class="bi bi-cash-coin"></i> Ver en Facturación</a>
         }
         <a class="btn btn-primary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver a pedidos</a>
     </div>

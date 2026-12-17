@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Pedidos
+﻿@using SistemaHotelColibri.Abstract.Modelos.Pedidos
 @model ResultadoPaginado<PedidoDto>
 
 @{
@@ -52,18 +52,18 @@
                 @foreach (var pedido in Model.Elementos)
                 {
                     <tr class="@(pedido.EstadoPedido == Estados.Pedido.Inactivo ? "fila-inactiva" : "")">
-                        <td><a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@pedido.IdPedido">@pedido.Origen</a></td>
+                        <td><a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@Codigos.Pedido(pedido.IdPedido)">@pedido.Origen</a></td>
                         <td>@pedido.FechaHoraPedido.ToString("dd/MM/yyyy HH:mm")</td>
                         <td>@pedido.TipoPedido</td>
                         <td>@(pedido.NombreCliente ?? "Sin cliente asociado")</td>
                         <td>@pedido.EstadoPedido</td>
                         <td class="text-end">@Formato.Colones(pedido.Total)</td>
                         <td class="text-end text-nowrap">
-                            <a asp-action="Detalle" asp-route-id="@pedido.IdPedido" class="btn btn-sm btn-outline-secondary" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
+                            <a asp-action="Detalle" asp-route-id="@Codigos.Pedido(pedido.IdPedido)" class="btn btn-sm btn-outline-secondary" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
                             @if (pedido.EstadoPedido == Estados.Pedido.Pendiente)
                             {
-                                <a asp-action="Editar" asp-route-id="@pedido.IdPedido" class="btn btn-sm btn-outline-secondary" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
-                                <form asp-action="Inactivar" asp-route-id="@pedido.IdPedido" method="post" class="d-inline"
+                                <a asp-action="Editar" asp-route-id="@Codigos.Pedido(pedido.IdPedido)" class="btn btn-sm btn-outline-secondary" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
+                                <form asp-action="Inactivar" asp-route-id="@Codigos.Pedido(pedido.IdPedido)" method="post" class="d-inline"
                                       data-confirmar="¿Desea cancelar el pedido de @pedido.Origen del @pedido.FechaHoraPedido.ToString("dd/MM/yyyy HH:mm")?"
                                       data-confirmar-boton="Inactivar">
                                     <button class="btn btn-sm btn-outline-danger" type="submit" title="Inactivar" aria-label="Inactivar"><i class="bi bi-slash-circle" aria-hidden="true"></i> Inactivar</button>

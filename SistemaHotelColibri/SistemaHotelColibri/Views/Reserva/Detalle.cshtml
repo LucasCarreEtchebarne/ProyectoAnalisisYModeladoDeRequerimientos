@@ -18,22 +18,22 @@
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
-        <a class="btn btn-primary" asp-action="Editar" asp-route-id="@Model.IdReserva"><i class="bi bi-pencil"></i> Editar</a>
+        <a class="btn btn-primary" asp-action="Editar" asp-route-id="@Codigos.Reserva(Model.IdReserva)"><i class="bi bi-pencil"></i> Editar</a>
         @if (puedeCheckIn)
         {
-            <form asp-action="CheckIn" asp-route-id="@Model.IdReserva" method="post">
+            <form asp-action="CheckIn" asp-route-id="@Codigos.Reserva(Model.IdReserva)" method="post">
                 <button class="btn btn-success" type="submit"><i class="bi bi-box-arrow-in-right"></i> Check-in</button>
             </form>
         }
         @if (puedeCheckOut)
         {
-            <form asp-action="CheckOut" asp-route-id="@Model.IdReserva" method="post">
+            <form asp-action="CheckOut" asp-route-id="@Codigos.Reserva(Model.IdReserva)" method="post">
                 <button class="btn btn-warning" type="submit"><i class="bi bi-box-arrow-right"></i> Check-out</button>
             </form>
         }
         @if (puedeCancelar)
         {
-            <form asp-action="Eliminar" asp-route-id="@Model.IdReserva" method="post"
+            <form asp-action="Eliminar" asp-route-id="@Codigos.Reserva(Model.IdReserva)" method="post"
                   data-confirmar="¿Desea cancelar la reserva de @Model.NombreCliente en la habitación @Model.NumeroHabitacion?"
                   data-confirmar-boton="Cancelar reserva">
                 <button class="btn btn-outline-danger" type="submit"><i class="bi bi-slash-circle"></i> Cancelar reserva</button>

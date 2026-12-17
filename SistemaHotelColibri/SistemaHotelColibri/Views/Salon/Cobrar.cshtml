@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.ViewModels.Salon
+﻿@using SistemaHotelColibri.ViewModels.Salon
 @model CobroViewModel
 @{
     ViewData["Title"] = $"Cobrar · {Model.Titulo}";
@@ -27,7 +27,7 @@
 <div class="row g-3">
     <div class="col-12 col-lg-5">
         <section class="tarjeta tarjeta-cuerpo h-100">
-            <h2 class="titulo-tarjeta"><i class="bi bi-receipt"></i> Cuenta · Pedido #@cuenta.IdPedido</h2>
+            <h2 class="titulo-tarjeta"><i class="bi bi-receipt"></i> Cuenta · Pedido @Codigos.Pedido(cuenta.IdPedido)</h2>
             <div class="table-responsive">
                 <table class="table tabla-datos tabla-compacta">
                     <thead>

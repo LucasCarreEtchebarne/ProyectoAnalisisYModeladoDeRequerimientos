@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Facturas
+﻿@using SistemaHotelColibri.Abstract.Modelos.Facturas
 @model List<ReservaFacturableDto>
 @{
     var accion = (string)ViewData["Accion"]!;
@@ -56,7 +56,7 @@
                         else
                         {
                             <td class="text-end">
-                                <a class="btn btn-sm btn-primary text-nowrap" asp-action="Consolidada" asp-route-idReserva="@r.IdReserva">Seleccionar <i class="bi bi-arrow-right"></i></a>
+                                <a class="btn btn-sm btn-primary text-nowrap" asp-action="Consolidada" asp-route-idReserva="@Codigos.Reserva(r.IdReserva)">Seleccionar <i class="bi bi-arrow-right"></i></a>
                             </td>
                         }
                     </tr>

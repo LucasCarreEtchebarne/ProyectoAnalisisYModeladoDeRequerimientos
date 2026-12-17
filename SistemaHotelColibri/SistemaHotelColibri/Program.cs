@@ -33,6 +33,7 @@ builder.Services.ConfigureApplicationCookie(opciones =>
 
 builder.Services.AddControllersWithViews(opciones =>
 {
+    opciones.ModelBinderProviders.Insert(0, new SistemaHotelColibri.Infraestructura.CodigoModelBinderProvider());
     opciones.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     opciones.Filters.Add(new AuthorizeFilter(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build()));
     opciones.Filters.Add<RequiereCambioContrasenaFiltro>();

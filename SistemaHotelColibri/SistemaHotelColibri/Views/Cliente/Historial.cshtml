@@ -9,7 +9,7 @@
         <h1>Historial de @Model.Cliente.NombreMostrar</h1>
         <p>Reservas, pedidos y facturas asociadas al cliente.</p>
     </div>
-    <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@Model.Cliente.IdCliente">
+    <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@Codigos.Cliente(Model.Cliente.IdCliente)">
         <i class="bi bi-arrow-left"></i> Volver
     </a>
 </div>
@@ -38,7 +38,7 @@
                         <td>@r.EstadoReserva</td>
                         <td class="text-end">@Formato.Colones(r.MontoHospedaje)</td>
                         <td class="text-end">
-                            <a class="btn btn-sm btn-outline-secondary" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@r.IdReserva"><i class="bi bi-eye"></i></a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@Codigos.Reserva(r.IdReserva)"><i class="bi bi-eye"></i></a>
                         </td>
                     </tr>
                 }
@@ -70,7 +70,7 @@
                         <td>@p.EstadoPedido</td>
                         <td class="text-end">@Formato.Colones(p.Total)</td>
                         <td class="text-end">
-                            <a class="btn btn-sm btn-outline-secondary" asp-controller="Pedido" asp-action="Detalle" asp-route-id="@p.IdPedido"><i class="bi bi-eye"></i></a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-controller="Pedido" asp-action="Detalle" asp-route-id="@Codigos.Pedido(p.IdPedido)"><i class="bi bi-eye"></i></a>
                         </td>
                     </tr>
                 }

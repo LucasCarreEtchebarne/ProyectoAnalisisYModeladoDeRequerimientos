@@ -62,7 +62,7 @@ public static class FormatoExportable
         DateOnly fecha => Formato.Fecha(fecha),
         DateTime fecha => Formato.FechaHora(fecha),
         _ when tipo == TipoColumna.Dinero => Formato.Colones(Convert.ToDecimal(valor)),
-        _ when tipo == TipoColumna.Porcentaje => Convert.ToDecimal(valor).ToString("0.0", CulturaSistema.Crear()) + " %",
+        _ when tipo == TipoColumna.Porcentaje => Formato.Porcentaje(Convert.ToDecimal(valor)),
         _ when tipo == TipoColumna.Decimal => Formato.Cantidad(Convert.ToDecimal(valor)),
         _ when tipo == TipoColumna.Entero => Convert.ToDecimal(valor).ToString("#,##0", CulturaSistema.Crear()),
         _ => valor.ToString() ?? string.Empty

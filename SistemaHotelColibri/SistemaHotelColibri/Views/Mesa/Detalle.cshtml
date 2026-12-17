@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Mesas
+﻿@using SistemaHotelColibri.Abstract.Modelos.Mesas
 @model MesaDto
 @{
     ViewData["Title"] = "Detalle de mesa";
@@ -11,10 +11,10 @@
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
-        <a class="btn btn-primary" asp-action="Editar" asp-route-id="@Model.IdMesa"><i class="bi bi-pencil"></i> Editar</a>
+        <a class="btn btn-primary" asp-action="Editar" asp-route-id="@Codigos.Mesa(Model.IdMesa)"><i class="bi bi-pencil"></i> Editar</a>
         @if (Model.EstadoMesa != Estados.Mesa.Inactiva)
         {
-            <form asp-action="Eliminar" asp-route-id="@Model.IdMesa" method="post"
+            <form asp-action="Eliminar" asp-route-id="@Codigos.Mesa(Model.IdMesa)" method="post"
                   data-confirmar="¿Desea inactivar la mesa «@Model.NumeroMesa»?"
                   data-confirmar-boton="Inactivar">
                 <button class="btn btn-outline-danger" type="submit"><i class="bi bi-slash-circle"></i> Inactivar</button>

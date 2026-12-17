@@ -6,7 +6,7 @@
     ViewData["Title"] = "Análisis de ocupación";
     var actual = Model.Actual;
     var anterior = Model.Anterior;
-    string Pct(decimal valor) => valor.ToString("0.0") + " %";
+    string Pct(decimal valor) => SistemaHotelColibri.Abstract.Comun.Formato.Porcentaje(valor);
 }
 
 <div class="encabezado-pagina">

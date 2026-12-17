@@ -2,7 +2,7 @@
 @model PedidoFormViewModel
 
 @{
-    ViewData["Title"] = Model.IdPedido > 0 ? $"Editar pedido #{Model.IdPedido}" : "Nuevo pedido";
+    ViewData["Title"] = Model.IdPedido > 0 ? $"Editar pedido {Codigos.Pedido(Model.IdPedido)}" : "Nuevo pedido";
 }
 
 <div class="encabezado-pagina">
@@ -94,7 +94,7 @@
     <div class="d-flex gap-2 justify-content-end mt-4">
         @if (Model.IdPedido > 0)
         {
-            <a asp-action="Detalle" asp-route-id="@Model.IdPedido" class="btn btn-outline-secondary">Cancelar</a>
+            <a asp-action="Detalle" asp-route-id="@Codigos.Pedido(Model.IdPedido)" class="btn btn-outline-secondary">Cancelar</a>
         }
         else
         {

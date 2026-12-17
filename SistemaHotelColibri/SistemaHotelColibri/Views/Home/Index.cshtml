@@ -126,7 +126,7 @@
                                                     <td>@Formato.Fecha(id == "llegadas" ? r.FechaSalida : r.FechaEntrada)</td>
                                                     <td><partial name="~/Views/Reserva/_EstadoReserva.cshtml" model="r" /></td>
                                                     <td class="text-end">
-                                                        <a class="btn btn-sm btn-outline-primary" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@r.IdReserva">Ver reserva</a>
+                                                        <a class="btn btn-sm btn-outline-primary" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@Codigos.Reserva(r.IdReserva)">Ver reserva</a>
                                                     </td>
                                                 </tr>
                                             }
@@ -184,7 +184,7 @@
                                 {
                                     <partial name="~/Views/Housekeeping/_EstadoTarea.cshtml" model="t" />
                                 }
-                                <a class="btn btn-sm btn-outline-primary" asp-controller="Housekeeping" asp-action="Detalle" asp-route-id="@t.IdTarea">Ver tarea</a>
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="Housekeeping" asp-action="Detalle" asp-route-id="@Codigos.Tarea(t.IdTarea)">Ver tarea</a>
                             </div>
                         </div>
                     }
@@ -200,7 +200,7 @@
                             </div>
                             <div class="pendiente-acciones">
                                 <span class="estado @(p.Stock <= 0 ? "estado-cancelado" : "estado-alerta")">@(p.Stock <= 0 ? "Sin existencias" : "Stock bajo")</span>
-                                <a class="btn btn-sm btn-outline-primary" asp-controller="Inventario" asp-action="Detalle" asp-route-id="@p.IdProducto">Revisar</a>
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="Inventario" asp-action="Detalle" asp-route-id="@Codigos.Inventario(p.IdProducto)">Revisar</a>
                             </div>
                         </div>
                     }

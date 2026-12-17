@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Reservas
+﻿@using SistemaHotelColibri.Abstract.Modelos.Reservas
 @using SistemaHotelColibri.ViewModels.Reservas
 @using System.Globalization
 @model CalendarioReservasViewModel
@@ -85,7 +85,7 @@
 			<div class="list-group list-group-flush">
 				@foreach (var r in delDia)
 				{
-					<a class="list-group-item list-group-item-action calendario-reserva @(r.EstadoReserva == Estados.Reserva.Cancelada ? "fila-inactiva" : "")" asp-action="Detalle" asp-route-id="@r.IdReserva">
+					<a class="list-group-item list-group-item-action calendario-reserva @(r.EstadoReserva == Estados.Reserva.Cancelada ? "fila-inactiva" : "")" asp-action="Detalle" asp-route-id="@Codigos.Reserva(r.IdReserva)">
 						<span class="fw-semibold">@r.NombreCliente</span>
 						<span class="text-secondary small">Habitación @r.NumeroHabitacion · @Formato.Fecha(r.FechaEntrada) al @Formato.Fecha(r.FechaSalida)</span>
 						<span class="ms-auto"><partial name="_EstadoReserva" model="r" /></span>

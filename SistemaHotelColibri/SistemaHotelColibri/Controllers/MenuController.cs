@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaHotelColibri.Abstract.Comun;
 using SistemaHotelColibri.Abstract.Interfaces.BusinessLogic.Menus;
@@ -93,7 +93,7 @@ public class MenuController : ControladorBase
 
             var accion = anteriores.Count == 0 ? AccionesBitacora.Crear : AccionesBitacora.Editar;
             var plato = await _obtenerPorIdBL.ObtenerPorIdAsync(modelo.IdProductoMenu);
-            var nombrePlato = plato?.NombreProducto ?? $"#{modelo.IdProductoMenu}";
+            var nombrePlato = plato?.NombreProducto ?? Codigos.Menu(modelo.IdProductoMenu);
             var descripcion = anteriores.Count == 0
                 ? $"La receta de «{nombrePlato}» se creó correctamente."
                 : $"La receta de «{nombrePlato}» se modificó correctamente.";

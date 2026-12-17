@@ -1,4 +1,4 @@
-@model SistemaHotelColibri.ViewModels.Facturas.PagoFormViewModel
+﻿@model SistemaHotelColibri.ViewModels.Facturas.PagoFormViewModel
 @{
     ViewData["Title"] = "Registrar pago";
     var factura = (SistemaHotelColibri.Abstract.Modelos.Facturas.FacturaDto)ViewBag.Factura;
@@ -9,12 +9,12 @@
         <h1>Registrar pago</h1>
         <p>Factura @factura.NumeroFactura · @factura.ClienteMostrado</p>
     </div>
-    <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@factura.IdFactura"><i class="bi bi-arrow-left"></i> Volver</a>
+    <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@Codigos.Factura(factura.IdFactura)"><i class="bi bi-arrow-left"></i> Volver</a>
 </div>
 
 <div class="row g-3">
     <div class="col-12 col-lg-7">
-        <form asp-action="RegistrarPago" asp-route-id="@factura.IdFactura" method="post" class="tarjeta tarjeta-cuerpo" id="formPago">
+        <form asp-action="RegistrarPago" asp-route-id="@Codigos.Factura(factura.IdFactura)" method="post" class="tarjeta tarjeta-cuerpo" id="formPago">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
             <div class="mb-3">
@@ -66,7 +66,7 @@
             </div>
 
             <div class="d-flex gap-2 justify-content-end mt-4">
-                <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@factura.IdFactura">Cancelar</a>
+                <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@Codigos.Factura(factura.IdFactura)">Cancelar</a>
                 <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Registrar pago</button>
             </div>
         </form>

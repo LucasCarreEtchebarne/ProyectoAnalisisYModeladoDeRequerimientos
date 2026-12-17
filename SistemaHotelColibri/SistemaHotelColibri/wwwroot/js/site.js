@@ -1,4 +1,4 @@
-// Menú lateral: si hay opciones más abajo de lo que se ve, muestra "Más opciones" para bajar hasta ellas.
+﻿// Menú lateral: si hay opciones más abajo de lo que se ve, muestra "Más opciones" para bajar hasta ellas.
 (function () {
     const menu = document.getElementById('menuLateral');
     const boton = document.getElementById('sidebarMas');
@@ -19,6 +19,22 @@
     menu.querySelector('.sidebar-link.active')?.scrollIntoView({ block: 'nearest' });
     revisar();
 })();
+
+document.querySelectorAll('table.tabla-datos').forEach(function (tabla) {
+    const filasEncabezado = tabla.querySelectorAll('thead tr');
+    if (filasEncabezado.length === 0) return;
+
+    const titulos = Array.from(filasEncabezado[filasEncabezado.length - 1].children).map(function (th) {
+        return th.textContent.trim();
+    });
+
+    tabla.querySelectorAll('tbody tr').forEach(function (fila) {
+        Array.from(fila.children).forEach(function (celda, indice) {
+            if (celda.hasAttribute('colspan') || !titulos[indice] || titulos[indice] === 'Acciones') return;
+            celda.setAttribute('data-label', titulos[indice]);
+        });
+    });
+});
 
 // Los mensajes de éxito se cierran solos después de 5 segundos
 document.querySelectorAll('.alert-success.alert-dismissible').forEach(function (alerta) {

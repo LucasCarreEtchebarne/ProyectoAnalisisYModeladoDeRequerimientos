@@ -7,7 +7,7 @@
     var actual = Model.Actual;
     var anterior = Model.Anterior;
     var dias = actual.Hasta.DayNumber - actual.Desde.DayNumber + 1;
-    string Cobrado(ReporteIngresosDto r) => r.TotalFacturado == 0 ? "—" : $"{(r.TotalFacturado - r.PendientePorCobrar) * 100 / r.TotalFacturado:0.0} %";
+    string Cobrado(ReporteIngresosDto r) => r.TotalFacturado == 0 ? "—" : SistemaHotelColibri.Abstract.Comun.Formato.Porcentaje((r.TotalFacturado - r.PendientePorCobrar) * 100 / r.TotalFacturado);
 }
 
 <div class="encabezado-pagina">

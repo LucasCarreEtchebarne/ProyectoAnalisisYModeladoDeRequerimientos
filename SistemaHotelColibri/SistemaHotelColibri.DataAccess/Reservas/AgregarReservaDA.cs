@@ -26,6 +26,7 @@ public class AgregarReservaDA : IAgregarReservaDA
             PrecioNoche = reserva.PrecioNoche,
             EstadoReserva = reserva.EstadoReserva,
             PlacaVehiculo = reserva.PlacaVehiculo,
+            FechaRegistro = SistemaHotelColibri.Abstract.Comun.HoraCostaRica.Ahora,
             Observaciones = reserva.Observaciones
         };
         _contexto.Reserva.Add(entidad);

@@ -1,10 +1,9 @@
-@using SistemaHotelColibri.Abstract.Modelos.Clientes
+﻿@using SistemaHotelColibri.Abstract.Modelos.Clientes
 @model List<ClienteDto>
 @{
     ViewData["Title"] = "Clientes";
-    var estadoSeleccionado = (string)ViewBag.EstadoSeleccionado;
-    var opcionesEstado = (string[])ViewBag.OpcionesEstado;
-    var busqueda = ViewBag.Busqueda as string;
+    var barraBusqueda = (BarraBusquedaViewModel)ViewBag.Busqueda;
+    var busqueda = barraBusqueda.Busqueda;
     var hayBusqueda = !string.IsNullOrWhiteSpace(busqueda);
 }
 
@@ -18,29 +17,7 @@
 
 <partial name="_TarjetasResumen" model="(List<TarjetaResumenViewModel>)ViewBag.Resumen" />
 
-<form method="get" class="d-flex flex-wrap align-items-center gap-2 mb-3" role="search">
-    <div class="input-group input-group-sm" style="max-width: 360px;">
-        <span class="input-group-text"><i class="bi bi-search"></i></span>
-        <input type="search" class="form-control" id="busqueda" name="busqueda" value="@busqueda" maxlength="100"
-               placeholder="Identificación, nombre, apellido, teléfono o correo" aria-label="Buscar clientes" />
-        <button class="btn btn-primary" type="submit">Buscar</button>
-    </div>
-
-    <label class="small text-secondary ms-md-2" for="estado">Mostrar</label>
-    <select class="form-select form-select-sm w-auto" id="estado" name="estado" onchange="this.form.submit()">
-        @foreach (var opcion in opcionesEstado)
-        {
-            <option value="@opcion" selected="@(opcion == estadoSeleccionado)">@opcion</option>
-        }
-    </select>
-
-    @if (hayBusqueda)
-    {
-        <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-estado="@estadoSeleccionado">
-            <i class="bi bi-x-lg"></i> Limpiar búsqueda
-        </a>
-    }
-</form>
+<partial name="_BarraBusqueda" model="barraBusqueda" />
 
 <div class="tarjeta">
     <div class="table-responsive">
@@ -70,17 +47,17 @@
                     <tr class="@(c.EstadoCliente == Estados.Cliente.Inactivo ? "fila-inactiva" : "")">
                         <td class="text-nowrap">@c.Identificacion</td>
                         <td>
-                            <a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@c.IdCliente">@c.NombreMostrar</a>
+                            <a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@Codigos.Cliente(c.IdCliente)">@c.NombreMostrar</a>
                         </td>
                         <td class="text-nowrap">@(c.Telefono ?? "—")</td>
                         <td>@(c.CorreoElectronico ?? "—")</td>
                         <td><partial name="_EstadoCliente" model="c" /></td>
                         <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@c.IdCliente" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@c.IdCliente" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@Codigos.Cliente(c.IdCliente)" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@Codigos.Cliente(c.IdCliente)" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
                             @if (c.EstadoCliente == Estados.Cliente.Activo)
                             {
-                                <form asp-action="Eliminar" asp-route-id="@c.IdCliente" method="post" class="d-inline"
+                                <form asp-action="Eliminar" asp-route-id="@Codigos.Cliente(c.IdCliente)" method="post" class="d-inline"
                                       data-confirmar="¿Desea inactivar al cliente «@c.NombreMostrar»? Dejará de aparecer en la lista de clientes activos."
                                       data-confirmar-boton="Inactivar">
                                     <button class="btn btn-sm btn-outline-danger" type="submit" title="Inactivar" aria-label="Inactivar"><i class="bi bi-slash-circle" aria-hidden="true"></i> Inactivar</button>
