@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SistemaHotelColibri.Abstract.Comun;
@@ -132,7 +132,7 @@ public class SalonController : ControladorBase
                     Tipo = Llevar,
                     Id = cuenta.IdPedido,
                     Etiqueta = "Para llevar",
-                    Numero = "#" + cuenta.IdPedido,
+                    Numero = Codigos.Pedido(cuenta.IdPedido),
                     Cuenta = cuenta,
                     Nota = cuenta.NombreCliente,
                     Estado = "en-uso"
@@ -493,7 +493,7 @@ public class SalonController : ControladorBase
                         return null;
                     }
 
-                    return new Destino(Llevar, id, $"Para llevar #{id}",
+                    return new Destino(Llevar, id, $"Para llevar {Codigos.Pedido(id)}",
                         cuenta.NombreCliente ?? "Cliente de paso", cuenta);
                 }
 

@@ -15,8 +15,8 @@
         @if (Model.EstaActiva)
         {
             <partial name="_AccionesEstado" model="Model" />
-            <a class="btn btn-primary" asp-action="Editar" asp-route-id="@Model.IdTarea"><i class="bi bi-pencil"></i> Editar</a>
-            <a class="btn btn-outline-danger" asp-action="Cancelar" asp-route-id="@Model.IdTarea"><i class="bi bi-x-circle"></i> Cancelar tarea</a>
+            <a class="btn btn-primary" asp-action="Editar" asp-route-id="@Codigos.Tarea(Model.IdTarea)"><i class="bi bi-pencil"></i> Editar</a>
+            <a class="btn btn-outline-danger" asp-action="Cancelar" asp-route-id="@Codigos.Tarea(Model.IdTarea)"><i class="bi bi-x-circle"></i> Cancelar tarea</a>
         }
     </div>
 </div>

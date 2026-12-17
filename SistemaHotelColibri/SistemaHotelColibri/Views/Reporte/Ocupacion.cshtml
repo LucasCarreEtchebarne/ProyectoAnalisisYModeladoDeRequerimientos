@@ -1,16 +1,19 @@
-@using SistemaHotelColibri.Abstract.Modelos.Reportes
+﻿@using SistemaHotelColibri.Abstract.Modelos.Reportes
 @using SistemaHotelColibri.ViewModels.Reportes
 @model ReporteOcupacionDto
 @{
     ViewData["Title"] = "Reporte de ocupación";
     var filtro = (FiltroReporte)ViewBag.Filtro;
-    string Pct(decimal valor) => valor.ToString("0.0") + " %";
+    string Pct(decimal valor) => Formato.Porcentaje(valor);
 }
 
 <div class="encabezado-pagina">
-    <div>
-        <h1>Ocupación de habitaciones</h1>
-        <p>REP-001 · Del @Formato.Fecha(Model.Desde) al @Formato.Fecha(Model.Hasta) (@Model.Dias días)</p>
+    <div class="d-flex align-items-center gap-3">
+        <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
+        <div>
+            <h1>Ocupación de habitaciones</h1>
+            <p>REP-001 · Del @Formato.Fecha(Model.Desde) al @Formato.Fecha(Model.Hasta) (@Model.Dias días)</p>
+        </div>
     </div>
     <partial name="_Exportar" />
 </div>

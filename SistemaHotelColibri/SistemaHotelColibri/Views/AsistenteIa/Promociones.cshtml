@@ -8,7 +8,7 @@
     var ventas = Model.Actual.Ventas;
     var anterior = Model.Anterior;
     var dias = ocupacion.Hasta.DayNumber - ocupacion.Desde.DayNumber + 1;
-    string Pct(decimal valor) => valor.ToString("0.0") + " %";
+    string Pct(decimal valor) => SistemaHotelColibri.Abstract.Comun.Formato.Porcentaje(valor);
 }
 
 <div class="encabezado-pagina">

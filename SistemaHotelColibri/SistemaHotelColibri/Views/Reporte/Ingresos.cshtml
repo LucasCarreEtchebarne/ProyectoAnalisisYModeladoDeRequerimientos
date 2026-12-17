@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Reportes
+﻿@using SistemaHotelColibri.Abstract.Modelos.Reportes
 @using SistemaHotelColibri.ViewModels.Reportes
 @model ReporteIngresosDto
 @{
@@ -7,9 +7,12 @@
 }
 
 <div class="encabezado-pagina">
-    <div>
-        <h1>Ingresos totales</h1>
-        <p>REP-003 · Del @Formato.Fecha(Model.Desde) al @Formato.Fecha(Model.Hasta)</p>
+    <div class="d-flex align-items-center gap-3">
+        <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
+        <div>
+            <h1>Ingresos totales</h1>
+            <p>REP-003 · Del @Formato.Fecha(Model.Desde) al @Formato.Fecha(Model.Hasta)</p>
+        </div>
     </div>
     <partial name="_Exportar" />
 </div>
@@ -32,7 +35,7 @@
 <div class="row g-3 mb-3">
     <div class="col-12 col-xl-6">
         <partial name="_Barras" model="@(new GraficoBarrasViewModel("Ingresos por concepto (subtotal)", "bi-pie-chart",
-            Model.PorConcepto.Select(c => new BarraViewModel(c.Concepto, c.Monto, $"{Formato.Colones(c.Monto)} · {c.Porcentaje:0.0} %")).ToList()))" />
+            Model.PorConcepto.Select(c => new BarraViewModel(c.Concepto, c.Monto, $"{Formato.Colones(c.Monto)} · {Formato.Porcentaje(c.Porcentaje)}")).ToList()))" />
     </div>
     <div class="col-12 col-xl-6">
         <partial name="_Barras" model="@(new GraficoBarrasViewModel("Cobros por método de pago", "bi-wallet2",

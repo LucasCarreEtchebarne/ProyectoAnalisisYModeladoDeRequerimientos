@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.ViewModels.Reservas
+﻿@using SistemaHotelColibri.ViewModels.Reservas
 @model ReservaFormViewModel
 @{
     ViewData["Title"] = "Editar reserva";
@@ -11,10 +11,10 @@
     </div>
 </div>
 
-<form asp-action="Editar" asp-route-id="@Model.IdReserva" method="post" class="tarjeta tarjeta-cuerpo">
+<form asp-action="Editar" asp-route-id="@Codigos.Reserva(Model.IdReserva)" method="post" class="tarjeta tarjeta-cuerpo">
     <partial name="_Formulario" model="Model" />
     <div class="d-flex gap-2 justify-content-end mt-4">
-        <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@Model.IdReserva">Cancelar</a>
+        <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@Codigos.Reserva(Model.IdReserva)">Cancelar</a>
         <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Guardar cambios</button>
     </div>
 </form>

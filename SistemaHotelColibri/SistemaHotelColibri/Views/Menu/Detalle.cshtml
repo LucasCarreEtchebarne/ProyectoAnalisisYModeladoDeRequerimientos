@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Menus
+﻿@using SistemaHotelColibri.Abstract.Modelos.Menus
 @model MenuDto
 @{
     ViewData["Title"] = "Detalle de producto del menú";
@@ -14,11 +14,11 @@
         <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
         @if (esAdministrador)
         {
-            <a class="btn btn-outline-secondary" asp-action="Receta" asp-route-id="@Model.IdProductoMenu"><i class="bi bi-journal-text"></i> Receta</a>
-            <a class="btn btn-primary" asp-action="Editar" asp-route-id="@Model.IdProductoMenu"><i class="bi bi-pencil"></i> Editar</a>
+            <a class="btn btn-outline-secondary" asp-action="Receta" asp-route-id="@Codigos.Menu(Model.IdProductoMenu)"><i class="bi bi-journal-text"></i> Receta</a>
+            <a class="btn btn-primary" asp-action="Editar" asp-route-id="@Codigos.Menu(Model.IdProductoMenu)"><i class="bi bi-pencil"></i> Editar</a>
             @if (Model.EstadoProductoMenu != Estados.ProductoMenu.Inactivo)
             {
-                <form asp-action="Eliminar" asp-route-id="@Model.IdProductoMenu" method="post"
+                <form asp-action="Eliminar" asp-route-id="@Codigos.Menu(Model.IdProductoMenu)" method="post"
                       data-confirmar="¿Desea inactivar el producto «@Model.NombreProducto»? Dejará de estar disponible en el menú."
                       data-confirmar-boton="Inactivar">
                     <button class="btn btn-outline-danger" type="submit"><i class="bi bi-slash-circle"></i> Inactivar</button>

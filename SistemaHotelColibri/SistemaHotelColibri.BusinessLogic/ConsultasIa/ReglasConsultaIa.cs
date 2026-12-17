@@ -29,7 +29,7 @@ internal static class ReglasConsultaIa
 
     private static readonly string[] NombresDias = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 
-    public static string Porcentaje(decimal valor) => valor.ToString("0.0", Cultura) + " %";
+    public static string Porcentaje(decimal valor) => Formato.Porcentaje(valor);
 
     public static string Dia(DayOfWeek dia) => NombresDias[(int)dia];
 

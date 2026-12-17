@@ -1,4 +1,4 @@
-@model SistemaHotelColibri.Abstract.Modelos.Usuarios.UsuarioDto
+﻿@model SistemaHotelColibri.Abstract.Modelos.Usuarios.UsuarioDto
 @{
     ViewData["Title"] = "Detalle de usuario";
     var esUsuarioActual = Model.IdUsuario == (int)ViewBag.IdUsuarioActual;
@@ -14,7 +14,7 @@
         <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
         @if (activo)
         {
-            <a class="btn btn-primary" asp-action="Editar" asp-route-id="@Model.IdUsuario"><i class="bi bi-pencil"></i> Editar</a>
+            <a class="btn btn-primary" asp-action="Editar" asp-route-id="@Codigos.Usuario(Model.IdUsuario)"><i class="bi bi-pencil"></i> Editar</a>
         }
     </div>
 </div>
@@ -67,7 +67,7 @@
                 <div class="d-grid gap-2">
                     @if (activo)
                     {
-                        <form asp-action="RestablecerContrasena" asp-route-id="@Model.IdUsuario" method="post"
+                        <form asp-action="RestablecerContrasena" asp-route-id="@Codigos.Usuario(Model.IdUsuario)" method="post"
                               data-confirmar="Se generará una contraseña temporal para «@Model.NombreUsuario» y deberá cambiarla al iniciar sesión. ¿Continuar?"
                               data-confirmar-boton="Generar">
                             <button class="btn btn-outline-primary w-100" type="submit"><i class="bi bi-key"></i> Generar contraseña temporal</button>
@@ -75,20 +75,20 @@
 
                         @if (Model.EstaBloqueado)
                         {
-                            <form asp-action="Desbloquear" asp-route-id="@Model.IdUsuario" method="post">
+                            <form asp-action="Desbloquear" asp-route-id="@Codigos.Usuario(Model.IdUsuario)" method="post">
                                 <button class="btn btn-outline-success w-100" type="submit"><i class="bi bi-unlock"></i> Desbloquear</button>
                             </form>
                         }
                         else
                         {
-                            <form asp-action="Bloquear" asp-route-id="@Model.IdUsuario" method="post"
+                            <form asp-action="Bloquear" asp-route-id="@Codigos.Usuario(Model.IdUsuario)" method="post"
                                   data-confirmar="¿Desea bloquear a «@Model.NombreUsuario»? No podrá iniciar sesión hasta que lo desbloquee."
                                   data-confirmar-boton="Bloquear">
                                 <button class="btn btn-outline-warning w-100" type="submit"><i class="bi bi-lock"></i> Bloquear</button>
                             </form>
                         }
 
-                        <form asp-action="Eliminar" asp-route-id="@Model.IdUsuario" method="post"
+                        <form asp-action="Eliminar" asp-route-id="@Codigos.Usuario(Model.IdUsuario)" method="post"
                               data-confirmar="¿Desea inactivar a «@Model.NombreUsuario»? Su sesión se cerrará y no podrá ingresar."
                               data-confirmar-boton="Inactivar">
                             <button class="btn btn-outline-danger w-100" type="submit"><i class="bi bi-slash-circle"></i> Inactivar</button>
@@ -96,7 +96,7 @@
                     }
                     else
                     {
-                        <form asp-action="Activar" asp-route-id="@Model.IdUsuario" method="post">
+                        <form asp-action="Activar" asp-route-id="@Codigos.Usuario(Model.IdUsuario)" method="post">
                             <button class="btn btn-outline-primary w-100" type="submit"><i class="bi bi-arrow-counterclockwise"></i> Activar</button>
                         </form>
                     }

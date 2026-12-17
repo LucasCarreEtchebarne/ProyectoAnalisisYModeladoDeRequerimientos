@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Usuarios
+﻿@using SistemaHotelColibri.Abstract.Modelos.Usuarios
 @model ResultadoPaginado<UsuarioDto>
 @{
     ViewData["Title"] = "Usuarios";
@@ -46,7 +46,7 @@
                 {
                     <tr class="@(u.Estado == Estados.Usuario.Inactivo ? "fila-inactiva" : "")">
                         <td>
-                            <a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@u.IdUsuario">@u.NombreCompleto</a>
+                            <a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@Codigos.Usuario(u.IdUsuario)">@u.NombreCompleto</a>
                             @if (u.IdUsuario == idUsuarioActual)
                             {
                                 <span class="badge text-bg-light border ms-1">Usted</span>
@@ -58,10 +58,10 @@
                         <td class="text-nowrap">@(u.FechaUltimoAcceso.HasValue ? Formato.Fecha(u.FechaUltimoAcceso.Value) : "—")</td>
                         <td><partial name="_EstadoUsuario" model="u" /></td>
                         <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@u.IdUsuario" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@Codigos.Usuario(u.IdUsuario)" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
                             @if (u.Estado == Estados.Usuario.Activo)
                             {
-                                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@u.IdUsuario" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@Codigos.Usuario(u.IdUsuario)" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
                             }
                         </td>
                     </tr>

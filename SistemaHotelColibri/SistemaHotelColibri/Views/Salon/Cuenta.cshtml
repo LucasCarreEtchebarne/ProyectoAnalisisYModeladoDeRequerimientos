@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.ViewModels.Salon
+﻿@using SistemaHotelColibri.ViewModels.Salon
 @model CuentaViewModel
 @{
     ViewData["Title"] = Model.Titulo;
@@ -83,7 +83,7 @@
         <div class="pos-cuenta-encabezado">
             <div>
                 <div class="pos-cuenta-titulo"><i class="bi bi-receipt"></i> Cuenta · @Model.Titulo</div>
-                <div class="texto-suave">@(cuenta == null ? "Sin productos todavía" : $"Pedido #{cuenta.IdPedido}")</div>
+                <div class="texto-suave">@(cuenta == null ? "Sin productos todavía" : $"Pedido {Codigos.Pedido(cuenta.IdPedido)}")</div>
             </div>
             @if (cuenta != null)
             {

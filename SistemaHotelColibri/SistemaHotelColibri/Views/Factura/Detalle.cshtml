@@ -1,4 +1,4 @@
-@model SistemaHotelColibri.Abstract.Modelos.Facturas.FacturaDto
+﻿@model SistemaHotelColibri.Abstract.Modelos.Facturas.FacturaDto
 @{
     ViewData["Title"] = "Factura " + Model.NumeroFactura;
 }
@@ -12,11 +12,11 @@
         <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
         @if (Model.EstadoFactura == Estados.Factura.Pendiente)
         {
-            <a class="btn btn-primary" asp-action="RegistrarPago" asp-route-id="@Model.IdFactura"><i class="bi bi-cash-coin"></i> Registrar pago</a>
+            <a class="btn btn-primary" asp-action="RegistrarPago" asp-route-id="@Codigos.Factura(Model.IdFactura)"><i class="bi bi-cash-coin"></i> Registrar pago</a>
         }
         @if (Model.EstadoFactura != Estados.Factura.Anulada && User.IsInRole(Roles.Administrador))
         {
-            <a class="btn btn-outline-danger" asp-action="Anular" asp-route-id="@Model.IdFactura"><i class="bi bi-x-circle"></i> Anular</a>
+            <a class="btn btn-outline-danger" asp-action="Anular" asp-route-id="@Codigos.Factura(Model.IdFactura)"><i class="bi bi-x-circle"></i> Anular</a>
         }
         <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver</a>
     </div>

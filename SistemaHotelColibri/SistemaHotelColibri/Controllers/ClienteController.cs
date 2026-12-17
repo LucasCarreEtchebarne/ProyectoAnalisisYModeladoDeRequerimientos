@@ -48,8 +48,18 @@ public class ClienteController : ControladorBase
         var filtro = estadoSeleccionado == TodosLosEstados ? null : estadoSeleccionado;
 
         ViewBag.EstadoSeleccionado = estadoSeleccionado;
-        ViewBag.OpcionesEstado = Estados.Cliente.Todos.Append(TodosLosEstados).ToArray();
-        ViewBag.Busqueda = busqueda?.Trim();
+        ViewBag.TextoBusqueda = busqueda?.Trim();
+        ViewBag.Busqueda = new BarraBusquedaViewModel
+        {
+            Busqueda = busqueda,
+            Placeholder = "Identificación, nombre, apellido, teléfono o correo",
+            Filtros =
+            [
+                FiltroSeleccion.Crear("estado", "Estado",
+                    Estados.Cliente.Todos.Append(TodosLosEstados),
+                    estadoSeleccionado)
+            ]
+        };
 
         var clientes = string.IsNullOrWhiteSpace(busqueda)
             ? await _obtenerBL.ObtenerAsync(filtro)

@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Facturas
+﻿@using SistemaHotelColibri.Abstract.Modelos.Facturas
 @model ResultadoPaginado<FacturaDto>
 @{
     ViewData["Title"] = "Facturación";
@@ -43,7 +43,7 @@
                 @foreach (var f in Model.Elementos)
                 {
                     <tr class="@(f.EstadoFactura == Estados.Factura.Anulada ? "fila-inactiva" : "")">
-                        <td class="text-nowrap"><a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@f.IdFactura">@f.NumeroFactura</a></td>
+                        <td class="text-nowrap"><a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@Codigos.Factura(f.IdFactura)">@f.NumeroFactura</a></td>
                         <td class="text-nowrap">@Formato.Fecha(f.FechaEmision)</td>
                         <td>@f.ClienteMostrado</td>
                         <td>@f.TipoFactura</td>
@@ -51,10 +51,10 @@
                         <td class="text-end text-nowrap">@(f.EstadoFactura == Estados.Factura.Anulada ? "—" : Formato.Colones(f.Saldo))</td>
                         <td><partial name="_EstadoFactura" model="f" /></td>
                         <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@f.IdFactura" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i></a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@Codigos.Factura(f.IdFactura)" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i></a>
                             @if (f.EstadoFactura == Estados.Factura.Pendiente)
                             {
-                                <a class="btn btn-sm btn-outline-primary" asp-action="RegistrarPago" asp-route-id="@f.IdFactura" title="Registrar pago" aria-label="Registrar pago"><i class="bi bi-cash-coin"></i></a>
+                                <a class="btn btn-sm btn-outline-primary" asp-action="RegistrarPago" asp-route-id="@Codigos.Factura(f.IdFactura)" title="Registrar pago" aria-label="Registrar pago"><i class="bi bi-cash-coin"></i></a>
                             }
                         </td>
                     </tr>
