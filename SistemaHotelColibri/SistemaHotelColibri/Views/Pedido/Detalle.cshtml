@@ -14,10 +14,10 @@
         <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Volver</a>
         @if (Model.EstadoPedido == Estados.Pedido.Pendiente)
         {
-            <a asp-action="Editar" asp-route-id="@Model.IdPedido" class="btn btn-primary">
+            <a asp-action="Editar" asp-route-id="@Codigos.Pedido(Model.IdPedido)" class="btn btn-primary">
                 <i class="bi bi-pencil"></i> Editar
             </a>
-            <form asp-action="Inactivar" asp-route-id="@Model.IdPedido" method="post"
+            <form asp-action="Inactivar" asp-route-id="@Codigos.Pedido(Model.IdPedido)" method="post"
                   data-confirmar="¿Desea cancelar el pedido de @Model.Origen del @Model.FechaHoraPedido.ToString("dd/MM/yyyy HH:mm")? Quedará en estado Inactivo."
                   data-confirmar-boton="Inactivar">
                 <button class="btn btn-outline-danger" type="submit"><i class="bi bi-slash-circle"></i> Inactivar</button>
@@ -47,7 +47,7 @@
                 @Model.NumeroHabitacion
                 @if (Model.IdReserva.HasValue && Roles.AccesoHospedaje.Split(',').Any(User.IsInRole))
                 {
-                    <a class="ms-2 small" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@Model.IdReserva">Ver reserva</a>
+                    <a class="ms-2 small" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@Codigos.Reserva(Model.IdReserva.Value)">Ver reserva</a>
                 }
             </dd>
         }

@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Inventarios
+﻿@using SistemaHotelColibri.Abstract.Modelos.Inventarios
 @model ResultadoPaginado<InventarioDto>
 @{
     ViewData["Title"] = "Inventario";
@@ -69,21 +69,21 @@
                 {
                     <tr class="@(p.EstadoProducto == Estados.ProductoInventario.Inactivo ? "fila-inactiva" : "")">
                         <td>
-                            <a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@p.IdProducto">@p.NombreProducto</a>
+                            <a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@Codigos.Inventario(p.IdProducto)">@p.NombreProducto</a>
                         </td>
                         <td>@p.NombreCategoria <span class="text-secondary small d-block">@p.AreaCategoria</span></td>
                         <td class="text-end text-nowrap">@Formato.Cantidad(p.Stock) <span class="text-secondary small">@p.UnidadMedida</span></td>
                         <td class="text-end">@Formato.Cantidad(p.StockMinimo)</td>
                         <td><partial name="_EstadoProducto" model="p" /></td>
                         <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@p.IdProducto" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@Codigos.Inventario(p.IdProducto)" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
                             @if (User.IsInRole(Roles.Administrador))
                             {
-                                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@p.IdProducto" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@Codigos.Inventario(p.IdProducto)" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
                             }
                             @if (User.IsInRole(Roles.Administrador) && p.EstadoProducto == Estados.ProductoInventario.Activo)
                             {
-                                <form asp-action="Eliminar" asp-route-id="@p.IdProducto" method="post" class="d-inline"
+                                <form asp-action="Eliminar" asp-route-id="@Codigos.Inventario(p.IdProducto)" method="post" class="d-inline"
                                       data-confirmar="¿Desea inactivar el producto «@p.NombreProducto»? Dejará de aparecer en el inventario activo."
                                       data-confirmar-boton="Inactivar">
                                     <button class="btn btn-sm btn-outline-danger" type="submit" title="Inactivar" aria-label="Inactivar"><i class="bi bi-slash-circle" aria-hidden="true"></i> Inactivar</button>

@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Inventarios
+﻿@using SistemaHotelColibri.Abstract.Modelos.Inventarios
 @model List<InventarioDto>
 @{
     ViewData["Title"] = "Alertas de inventario";
@@ -38,7 +38,7 @@ else
                     @foreach (var p in Model)
                     {
                         <tr>
-                            <td><a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@p.IdProducto">@p.NombreProducto</a></td>
+                            <td><a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@Codigos.Inventario(p.IdProducto)">@p.NombreProducto</a></td>
                             <td>@p.NombreCategoria</td>
                             <td class="text-end text-nowrap">@Formato.Cantidad(p.Stock) <span class="text-secondary small">@p.UnidadMedida</span></td>
                             <td class="text-end">@Formato.Cantidad(p.StockMinimo)</td>
@@ -46,7 +46,7 @@ else
                             <td class="text-end">
                                 @if (User.IsInRole(Roles.Administrador))
                                 {
-                                    <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@p.IdProducto">Actualizar stock</a>
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@Codigos.Inventario(p.IdProducto)">Actualizar stock</a>
                                 }
                             </td>
                         </tr>

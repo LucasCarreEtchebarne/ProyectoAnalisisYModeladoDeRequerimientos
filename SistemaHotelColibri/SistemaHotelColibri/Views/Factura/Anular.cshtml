@@ -1,4 +1,4 @@
-@model SistemaHotelColibri.ViewModels.Facturas.AnularFacturaViewModel
+﻿@model SistemaHotelColibri.ViewModels.Facturas.AnularFacturaViewModel
 @{
     ViewData["Title"] = "Anular factura";
     var factura = (SistemaHotelColibri.Abstract.Modelos.Facturas.FacturaDto)ViewBag.Factura;
@@ -9,7 +9,7 @@
         <h1>Anular factura @factura.NumeroFactura</h1>
         <p>@factura.ClienteMostrado · @factura.TipoFactura · @Formato.Colones(factura.MontoTotal)</p>
     </div>
-    <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@factura.IdFactura"><i class="bi bi-arrow-left"></i> Volver</a>
+    <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@Codigos.Factura(factura.IdFactura)"><i class="bi bi-arrow-left"></i> Volver</a>
 </div>
 
 <div class="alert alert-warning d-flex gap-2">
@@ -24,7 +24,7 @@
     </div>
 </div>
 
-<form asp-action="Anular" asp-route-id="@factura.IdFactura" method="post" class="tarjeta tarjeta-cuerpo formulario-angosto"
+<form asp-action="Anular" asp-route-id="@Codigos.Factura(factura.IdFactura)" method="post" class="tarjeta tarjeta-cuerpo formulario-angosto"
       data-confirmar="¿Confirma la anulación de la factura @factura.NumeroFactura?" data-confirmar-boton="Anular factura">
     <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
     <label asp-for="Motivo" class="form-label">Motivo de la anulación *</label>
@@ -32,7 +32,7 @@
     <span asp-validation-for="Motivo" class="text-danger"></span>
 
     <div class="d-flex gap-2 justify-content-end mt-4">
-        <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@factura.IdFactura">Cancelar</a>
+        <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@Codigos.Factura(factura.IdFactura)">Cancelar</a>
         <button type="submit" class="btn btn-danger"><i class="bi bi-x-circle"></i> Anular factura</button>
     </div>
 </form>

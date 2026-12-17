@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Habitaciones
+﻿@using SistemaHotelColibri.Abstract.Modelos.Habitaciones
 @using SistemaHotelColibri.Abstract.Modelos.Reservas
 @model ResultadoPaginado<HabitacionDto>
 @{
@@ -50,7 +50,7 @@
                 {
                     <tr class="@(h.EstadoHabitacion == Estados.Habitacion.Inactiva ? "fila-inactiva" : "")">
                         <td>
-                            <a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@h.IdHabitacion">@h.NumeroHabitacion</a>
+                            <a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@Codigos.Habitacion(h.IdHabitacion)">@h.NumeroHabitacion</a>
                         </td>
                         <td>@h.TipoHabitacion</td>
                         <td class="text-end">@h.Capacidad</td>
@@ -73,7 +73,7 @@
                         <td>
                             @if (actual != null)
                             {
-                                <a class="text-decoration-none" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@actual.IdReserva">
+                                <a class="text-decoration-none" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@Codigos.Reserva(actual.IdReserva)">
                                     <div class="fw-semibold">@actual.NombreCliente</div>
                                     <div class="texto-suave">
                                         @(actual.EstadoReserva == Estados.Reserva.CheckIn ? "Hospedado" : "Llega") · @Formato.Fecha(actual.FechaEntrada) al @Formato.Fecha(actual.FechaSalida)
@@ -82,7 +82,7 @@
                             }
                             @if (proxima != null)
                             {
-                                <a class="texto-suave d-block text-decoration-none" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@proxima.IdReserva">
+                                <a class="texto-suave d-block text-decoration-none" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@Codigos.Reserva(proxima.IdReserva)">
                                     <i class="bi bi-calendar-event"></i> Próxima: @Formato.Fecha(proxima.FechaEntrada) · @proxima.NombreCliente
                                 </a>
                             }
@@ -92,14 +92,14 @@
                             }
                         </td>
                         <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@h.IdHabitacion" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@Codigos.Habitacion(h.IdHabitacion)" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
                             @if (User.IsInRole(Roles.Administrador))
                             {
-                                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@h.IdHabitacion" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@Codigos.Habitacion(h.IdHabitacion)" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
                             }
                             @if (User.IsInRole(Roles.Administrador) && h.EstadoHabitacion != Estados.Habitacion.Inactiva)
                             {
-                                <form asp-action="Eliminar" asp-route-id="@h.IdHabitacion" method="post" class="d-inline"
+                                <form asp-action="Eliminar" asp-route-id="@Codigos.Habitacion(h.IdHabitacion)" method="post" class="d-inline"
                                       data-confirmar="¿Desea inactivar la habitación «@h.NumeroHabitacion»? Dejará de estar disponible para reservas."
                                       data-confirmar-boton="Inactivar">
                                     <button class="btn btn-sm btn-outline-danger" type="submit" title="Inactivar" aria-label="Inactivar"><i class="bi bi-slash-circle" aria-hidden="true"></i> Inactivar</button>

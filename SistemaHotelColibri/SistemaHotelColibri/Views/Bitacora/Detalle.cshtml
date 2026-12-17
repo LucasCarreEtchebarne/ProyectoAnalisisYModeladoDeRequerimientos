@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Bitacoras
+﻿@using SistemaHotelColibri.Abstract.Modelos.Bitacoras
 @model BitacoraDto
 @{
     ViewData["Title"] = "Detalle de bitácora";
@@ -21,7 +21,6 @@
         <div class="col-6 col-md-3"><div class="dato-etiqueta">Fecha</div><div class="dato-valor">@Model.FechaHora.ToString("dd/MM/yyyy HH:mm")</div></div>
         <div class="col-6 col-md-3"><div class="dato-etiqueta">Usuario</div><div class="dato-valor">@Model.NombreUsuario</div></div>
         <div class="col-6 col-md-3"><div class="dato-etiqueta">Módulo</div><div class="dato-valor">@ModulosBitacora.Nombre(Model.Modulo)</div></div>
-        <div class="col-6 col-md-3"><div class="dato-etiqueta">Registro</div><div class="dato-valor">@(Model.IdRegistro?.ToString() ?? "—")</div></div>
         <div class="col-12 mt-2"><div class="dato-etiqueta">Descripción</div><div class="dato-valor">@(Model.Descripcion ?? "—")</div></div>
     </div>
 </div>

@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Menus
+﻿@using SistemaHotelColibri.Abstract.Modelos.Menus
 @model ResultadoPaginado<MenuDto>
 @{
     ViewData["Title"] = "Menú";
@@ -49,19 +49,19 @@
                 {
                     <tr class="@(p.EstadoProductoMenu == Estados.ProductoMenu.Inactivo ? "fila-inactiva" : "")">
                         <td>
-                            <a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@p.IdProductoMenu">@p.NombreProducto</a>
+                            <a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@Codigos.Menu(p.IdProductoMenu)">@p.NombreProducto</a>
                         </td>
                         <td>@p.CategoriaMenu</td>
                         <td class="text-end text-nowrap">@Formato.Colones(p.Precio)</td>
                         <td><partial name="_EstadoProducto" model="p" /></td>
                         <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@p.IdProductoMenu" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@Codigos.Menu(p.IdProductoMenu)" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
                             @if (esAdministrador)
                             {
-                                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@p.IdProductoMenu" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@Codigos.Menu(p.IdProductoMenu)" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
                                 @if (p.EstadoProductoMenu != Estados.ProductoMenu.Inactivo)
                                 {
-                                    <form asp-action="Eliminar" asp-route-id="@p.IdProductoMenu" method="post" class="d-inline"
+                                    <form asp-action="Eliminar" asp-route-id="@Codigos.Menu(p.IdProductoMenu)" method="post" class="d-inline"
                                           data-confirmar="¿Desea inactivar el producto «@p.NombreProducto»? Dejará de estar disponible en el menú."
                                           data-confirmar-boton="Inactivar">
                                         <button class="btn btn-sm btn-outline-danger" type="submit" title="Inactivar" aria-label="Inactivar"><i class="bi bi-slash-circle" aria-hidden="true"></i> Inactivar</button>

@@ -1,4 +1,4 @@
-@using SistemaHotelColibri.Abstract.Modelos.Eventos
+﻿@using SistemaHotelColibri.Abstract.Modelos.Eventos
 @model ResultadoPaginado<EventoDto>
 @{
     ViewData["Title"] = "Eventos";
@@ -46,7 +46,7 @@
                 @foreach (var e in Model.Elementos)
                 {
                     <tr class="@(e.EstadoEvento == Estados.Evento.Cancelado ? "fila-inactiva" : "")">
-                        <td><a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@e.IdEvento">@e.NombreEvento</a></td>
+                        <td><a class="fw-semibold text-decoration-none" asp-action="Detalle" asp-route-id="@Codigos.Evento(e.IdEvento)">@e.NombreEvento</a></td>
                         <td>@e.NombreCliente</td>
                         <td>@e.NombreEspacio</td>
                         <td class="text-nowrap">@Formato.Fecha(e.FechaEvento)</td>
@@ -55,11 +55,11 @@
                         <td class="text-end text-nowrap">@Formato.Colones(e.MontoAcordado)</td>
                         <td><partial name="_EstadoEvento" model="e" /></td>
                         <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@e.IdEvento" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@e.IdEvento" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@Codigos.Evento(e.IdEvento)" title="Ver detalle" aria-label="Ver detalle"><i class="bi bi-eye"></i> Ver</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@Codigos.Evento(e.IdEvento)" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i> Editar</a>
                             @if (e.EstadoEvento == Estados.Evento.Programado)
                             {
-                                <form asp-action="Eliminar" asp-route-id="@e.IdEvento" method="post" class="d-inline"
+                                <form asp-action="Eliminar" asp-route-id="@Codigos.Evento(e.IdEvento)" method="post" class="d-inline"
                                       data-confirmar="¿Desea cancelar el evento «@e.NombreEvento»?"
                                       data-confirmar-boton="Cancelar evento">
                                     <button class="btn btn-sm btn-outline-danger" type="submit" title="Cancelar" aria-label="Cancelar"><i class="bi bi-slash-circle" aria-hidden="true"></i> Cancelar</button>

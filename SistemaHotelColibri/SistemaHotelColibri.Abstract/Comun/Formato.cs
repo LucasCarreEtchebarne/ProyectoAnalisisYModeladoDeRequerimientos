@@ -18,6 +18,8 @@ public static class Formato
 
     public static string Colones(decimal monto) => "₡" + monto.ToString("#,##0.00", CulturaMonto);
 
+    public static string Porcentaje(decimal valor) => valor.ToString("0.0", CulturaMonto) + " %";
+
     public static string Cantidad(decimal cantidad) => cantidad.ToString("#,##0.###", Cultura);
 
     public static string Fecha(DateOnly fecha) => fecha.ToString("dd/MM/yyyy", Cultura);
