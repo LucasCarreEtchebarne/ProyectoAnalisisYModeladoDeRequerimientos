@@ -144,6 +144,9 @@ h1, h2, h3, h4, h5, h6 { color: var(--color-titulo); font-weight: 700; }
     color: #dcebe4;
     width: var(--ancho-sidebar);
     flex-shrink: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
 }
 
 @media (min-width: 992px) {
